@@ -176,6 +176,7 @@ export interface MapDef {
         bagSizes: Partial<typeof GameConfig["bagSizes"]>;
         bleedDamage: number;
         bleedDamageMult: number;
+        gasDamageScaleMult: number;
     };
     lootTable: Record<
         string,

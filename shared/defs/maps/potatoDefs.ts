@@ -66,6 +66,7 @@ const mapDef: PartialMapDef = {
                 { name: "airdrop_crate_02", weight: 1 },
             ],
         },
+        gasDamageScaleMult: 0.0125,
     },
     lootTable: {
         tier_guns: [
