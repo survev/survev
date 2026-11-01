@@ -1,57 +1,41 @@
 <?xml version="1.0" encoding="UTF-8" standalone="no"?>
 <svg
-   xmlns:dc="http://purl.org/dc/elements/1.1/"
-   xmlns:cc="http://creativecommons.org/ns#"
-   xmlns:rdf="http://www.w3.org/1999/02/22-rdf-syntax-ns#"
-   xmlns:svg="http://www.w3.org/2000/svg"
-   xmlns="http://www.w3.org/2000/svg"
-   xmlns:xlink="http://www.w3.org/1999/xlink"
-   xmlns:sodipodi="http://sodipodi.sourceforge.net/DTD/sodipodi-0.dtd"
-   xmlns:inkscape="http://www.inkscape.org/namespaces/inkscape"
    width="140"
    height="140"
    version="1.1"
    id="svg4"
    sodipodi:docname="player-base-02.svg"
-   inkscape:version="0.92.2 (5c3e80d, 2017-08-06)">
-  <metadata
-     id="metadata10">
-    <rdf:RDF>
-      <cc:Work
-         rdf:about="">
-        <dc:format>image/svg+xml</dc:format>
-        <dc:type
-           rdf:resource="http://purl.org/dc/dcmitype/StillImage" />
-        <dc:title />
-      </cc:Work>
-    </rdf:RDF>
-  </metadata>
-  <defs
-     id="defs8">
-    <linearGradient
+   inkscape:version="1.4.4 (dcaf3e7, 2026-05-05)"
+   xml:space="preserve"
+   xmlns:inkscape="http://www.inkscape.org/namespaces/inkscape"
+   xmlns:sodipodi="http://sodipodi.sourceforge.net/DTD/sodipodi-0.dtd"
+   xmlns:xlink="http://www.w3.org/1999/xlink"
+   xmlns="http://www.w3.org/2000/svg"
+   xmlns:svg="http://www.w3.org/2000/svg"
+   xmlns:rdf="http://www.w3.org/1999/02/22-rdf-syntax-ns#"
+   xmlns:cc="http://creativecommons.org/ns#"
+   xmlns:dc="http://purl.org/dc/elements/1.1/"><metadata
+     id="metadata10"><rdf:RDF><cc:Work
+         rdf:about=""><dc:format>image/svg+xml</dc:format><dc:type
+           rdf:resource="http://purl.org/dc/dcmitype/StillImage" /><dc:title /></cc:Work></rdf:RDF></metadata><defs
+     id="defs8"><linearGradient
        inkscape:collect="always"
-       id="linearGradient821">
-      <stop
+       id="linearGradient821"><stop
          style="stop-color:#ffffff;stop-opacity:1"
          offset="0"
-         id="stop817" />
-      <stop
+         id="stop817" /><stop
          style="stop-color:#858585;stop-opacity:1"
          offset="1"
-         id="stop819" />
-    </linearGradient>
-    <linearGradient
+         id="stop819" /></linearGradient><linearGradient
        inkscape:collect="always"
        xlink:href="#linearGradient821"
-       id="linearGradient825"
-       x1="-62.137344"
-       y1="20.918236"
-       x2="-2.0108132"
-       y2="50.500107"
+       id="linearGradient2"
+       x1="149.08978"
+       y1="233.63635"
+       x2="55.044579"
+       y2="139.59116"
        gradientUnits="userSpaceOnUse"
-       gradientTransform="matrix(2,0,0,2,-17.049445,-128.51142)" />
-  </defs>
-  <sodipodi:namedview
+       gradientTransform="translate(-32.067168,-116.61376)" /></defs><sodipodi:namedview
      pagecolor="#ffffff"
      bordercolor="#666666"
      borderopacity="1"
@@ -60,28 +44,26 @@
      guidetolerance="10"
      inkscape:pageopacity="0"
      inkscape:pageshadow="2"
-     inkscape:window-width="1920"
-     inkscape:window-height="1017"
+     inkscape:window-width="1467"
+     inkscape:window-height="895"
      id="namedview6"
      showgrid="false"
-     inkscape:zoom="2.285989"
-     inkscape:cx="82.55895"
-     inkscape:cy="104.32192"
-     inkscape:window-x="1912"
-     inkscape:window-y="-8"
-     inkscape:window-maximized="1"
+     inkscape:zoom="1.1429945"
+     inkscape:cx="130.79678"
+     inkscape:cy="180.66579"
+     inkscape:window-x="31"
+     inkscape:window-y="33"
+     inkscape:window-maximized="0"
      inkscape:current-layer="svg4"
      fit-margin-top="3.5"
      fit-margin-bottom="3.5"
      fit-margin-left="3.5"
-     fit-margin-right="3.5" />
-  <ellipse
-     transform="matrix(-0.97938026,-0.20202549,0.2020205,-0.97938129,0,0)"
-     stroke-miterlimit="10"
-     id="ellipse2"
-     style="fill:url(#linearGradient825);fill-opacity:1;stroke:none;stroke-width:6.00109148;stroke-miterlimit:10;stroke-opacity:0.769"
-     ry="66.499977"
-     rx="66.500023"
-     cy="-54.414799"
-     cx="-82.698074" />
-</svg>
+     fit-margin-right="3.5"
+     inkscape:showpageshadow="0"
+     inkscape:pagecheckerboard="0"
+     inkscape:deskcolor="#d1d1d1" /><circle
+     cx="70"
+     cy="70"
+     id="circle2"
+     style="fill:url(#linearGradient2);stroke-width:2"
+     r="66.5" /></svg>
