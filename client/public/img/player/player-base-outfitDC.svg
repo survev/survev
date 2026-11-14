@@ -57,12 +57,12 @@
     </linearGradient>
     <clipPath
        clipPathUnits="userSpaceOnUse"
-       id="clipPath827">
+       id="clipPath5">
       <ellipse
          transform="matrix(-0.20202549,0.97938026,-0.97938129,-0.2020205,0,0)"
          stroke-miterlimit="10"
-         id="ellipse829"
-         style="fill:#7abe2f;fill-opacity:1;stroke:none;stroke-width:6.00109148;stroke-miterlimit:10;stroke-opacity:0.769"
+         id="ellipse5"
+         style="fill:#7abe2f;fill-opacity:1;stroke:none;stroke-width:6.00109;stroke-miterlimit:10;stroke-opacity:0.769"
          ry="66.499977"
          rx="66.500023"
          cy="-82.698402"
@@ -82,11 +82,11 @@
      inkscape:window-height="895"
      id="namedview6"
      showgrid="false"
-     inkscape:zoom="1.6164383"
-     inkscape:cx="78.567799"
-     inkscape:cy="16.394068"
-     inkscape:window-x="0"
-     inkscape:window-y="33"
+     inkscape:zoom="0.80821915"
+     inkscape:cx="82.898308"
+     inkscape:cy="384.17798"
+     inkscape:window-x="193"
+     inkscape:window-y="77"
      inkscape:window-maximized="0"
      inkscape:current-layer="svg4"
      fit-margin-top="3.5"
