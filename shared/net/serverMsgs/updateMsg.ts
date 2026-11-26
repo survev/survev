@@ -9,6 +9,35 @@ import {
 } from "../objectSerializeFns.ts";
 import type { BitStream } from "../stream.ts";
 
+export interface LocalData {
+    health: number;
+    zoom: number;
+    boost: number;
+    action: {
+        time: number;
+        duration: number;
+        targetId: number;
+    };
+    scope: string;
+    curWeapIdx: number;
+    inventory: Record<string, number>;
+    weapons: Array<{
+        type: string;
+        ammo: number;
+    }>;
+    spectatorCount: number;
+}
+
+export interface LocalDataWithDirty extends LocalData {
+    healthDirty: boolean;
+    boostDirty: boolean;
+    zoomDirty: boolean;
+    actionDirty: boolean;
+    inventoryDirty: boolean;
+    weapsDirty: boolean;
+    spectatorCountDirty: boolean;
+}
+
 function serializeActivePlayer(s: BitStream, data: LocalDataWithDirty) {
     s.writeBoolean(data.healthDirty);
     if (data.healthDirty) s.writeFloat(data.health, 0, 100, 8);
@@ -68,10 +97,11 @@ function deserializeActivePlayer(s: BitStream, data: LocalDataWithDirty) {
     }
     data.actionDirty = s.readBoolean();
     if (data.actionDirty) {
-        data.action = {} as Action;
-        data.action.time = s.readFloat(0, Constants.ActionMaxDuration, 8);
-        data.action.duration = s.readFloat(0, Constants.ActionMaxDuration, 8);
-        data.action.targetId = s.readUint16();
+        data.action = {
+            time: s.readFloat(0, Constants.ActionMaxDuration, 8),
+            duration: s.readFloat(0, Constants.ActionMaxDuration, 8),
+            targetId: s.readUint16(),
+        };
     }
     data.inventoryDirty = s.readBoolean();
     if (data.inventoryDirty) {
@@ -103,6 +133,15 @@ function deserializeActivePlayer(s: BitStream, data: LocalDataWithDirty) {
         data.spectatorCount = s.readUint8();
     }
     s.readAlignToNextByte();
+}
+
+export interface PlayerStatus {
+    hasData: boolean;
+    pos: Vec2;
+    visible: boolean;
+    dead: boolean;
+    downed: boolean;
+    role: string;
 }
 
 function serializePlayerStatus(s: BitStream, players: PlayerStatus[]) {
@@ -147,6 +186,11 @@ function deserializePlayerStatus(s: BitStream): PlayerStatus[] {
     s.readAlignToNextByte();
 
     return players;
+}
+
+export interface GroupStatus {
+    health: number;
+    disconnected: boolean;
 }
 
 function serializeGroupStatus(s: BitStream, players: GroupStatus[]) {
@@ -794,60 +838,4 @@ export interface MapIndicator {
     equipped: boolean;
     type: string;
     pos: Vec2;
-}
-
-export interface Action {
-    type: Action;
-    seq: number;
-    seqOld: number;
-    item: string;
-    skin: string;
-    targetId: number;
-    time: number;
-    duration: number;
-    throttleCount: number;
-    throttleTicker: number;
-}
-
-export interface LocalData {
-    health: number;
-    zoom: number;
-    boost: number;
-    action: {
-        time: number;
-        duration: number;
-        targetId: number;
-    };
-    scope: string;
-    curWeapIdx: number;
-    inventory: Record<string, number>;
-    weapons: Array<{
-        type: string;
-        ammo: number;
-    }>;
-    spectatorCount: number;
-}
-
-export interface LocalDataWithDirty extends LocalData {
-    healthDirty: boolean;
-    boostDirty: boolean;
-    zoomDirty: boolean;
-    actionDirty: boolean;
-    inventoryDirty: boolean;
-    weapsDirty: boolean;
-    spectatorCountDirty: boolean;
-}
-
-export interface PlayerStatus {
-    hasData: boolean;
-    pos: Vec2;
-    visible: boolean;
-    dead: boolean;
-    downed: boolean;
-    role: string;
-}
-
-export interface GroupStatus {
-    health: number;
-    disconnected: boolean;
 }
