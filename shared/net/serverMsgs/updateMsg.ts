@@ -227,24 +227,24 @@ function deserializeGasData(s: BitStream, data: GasData) {
     data.radNew = s.readFloat(0, 2048, 16);
 }
 
-export const UpdateExtFlags = {
-    DeletedObjects: 1 << 0,
-    FullObjects: 1 << 1,
-    ActivePlayerId: 1 << 2,
-    Gas: 1 << 3,
-    GasCircle: 1 << 4,
-    PlayerInfos: 1 << 5,
-    DeletePlayerIds: 1 << 6,
-    PlayerStatus: 1 << 7,
-    GroupStatus: 1 << 8,
-    Bullets: 1 << 9,
-    Explosions: 1 << 10,
-    Emotes: 1 << 11,
-    Planes: 1 << 12,
-    AirstrikeZones: 1 << 13,
-    MapIndicators: 1 << 14,
-    KillLeader: 1 << 15,
-};
+enum UpdateExtFlags {
+    DeletedObjects = 1 << 0,
+    FullObjects = 1 << 1,
+    ActivePlayerId = 1 << 2,
+    Gas = 1 << 3,
+    GasCircle = 1 << 4,
+    PlayerInfos = 1 << 5,
+    DeletePlayerIds = 1 << 6,
+    PlayerStatus = 1 << 7,
+    GroupStatus = 1 << 8,
+    Bullets = 1 << 9,
+    Explosions = 1 << 10,
+    Emotes = 1 << 11,
+    Planes = 1 << 12,
+    AirstrikeZones = 1 << 13,
+    MapIndicators = 1 << 14,
+    KillLeader = 1 << 15,
+}
 
 export class UpdateMsg implements AbstractServerMsg {
     readonly type = ServerMsgType.Update;
