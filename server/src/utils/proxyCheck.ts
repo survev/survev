@@ -112,7 +112,11 @@ async function checkProxyCheck(ip: string): Promise<Detections | undefined> {
 }
 
 async function checkVpnDetection(ip: string): Promise<Detections | undefined> {
-    const res = await fetchWithRetry(`https://api.vpndetection.io/${encodeURIComponent(ip)}`);
+    const key = Config.secrets.VPNDETECTION_KEY;
+    const res = await fetchWithRetry(
+        `https://api.vpndetection.io/${encodeURIComponent(ip)}`,
+        key ? { headers: { Authorization: `Bearer ${key}` } } : undefined,
+    );
     const data = (await res.json()) as VpnDetectionRes;
     if (!res.ok) {
         defaultLogger.error(`Failed to check for ip ${ip}:`, data);

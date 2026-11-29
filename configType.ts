@@ -290,6 +290,12 @@ export interface ConfigType {
         PROXYCHECK_KEY?: string;
 
         /**
+         * Optional vpndetection.io API key, for regular use with `proxyCheckProvider: "vpndetection"`.
+         * A free one comes from https://app.vpndetection.io.
+         */
+        VPNDETECTION_KEY?: string;
+
+        /**
          * Turnstile captcha secret key.
          */
         TURNSTILE_SECRET_KEY?: string;
@@ -348,7 +354,8 @@ export interface ConfigType {
     /**
      * Which service checks IPs to ban VPNs and proxies from connecting.
      * "proxycheck" (proxycheck.io) requires PROXYCHECK_KEY on secrets object.
-     * "vpndetection" (vpndetection.io) needs no key, and treats Tor exits as proxies.
+     * "vpndetection" (vpndetection.io) needs no key to try it, takes VPNDETECTION_KEY on secrets object
+     * for regular use, and treats Tor exits as proxies.
      *
      * Defaults to "proxycheck" when PROXYCHECK_KEY is set, otherwise no IPs are checked.
      */

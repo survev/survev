@@ -256,6 +256,15 @@ async function setupProxyCheck(config: PartialConfig) {
         config.secrets.PROXYCHECK_KEY = proxycheckKey.value;
     } else if (provider.value === "vpndetection") {
         config.proxyCheckProvider = "vpndetection";
+        const vpndetectionKey = await prompt<{ value: string }>({
+            message: "Enter vpndetection.io API key (optional, leave empty to go without one)",
+            name: "value",
+            type: "text",
+        });
+        if (vpndetectionKey.value) {
+            config.secrets ??= {};
+            config.secrets.VPNDETECTION_KEY = vpndetectionKey.value;
+        }
     }
 }
 
