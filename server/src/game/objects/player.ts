@@ -1757,6 +1757,9 @@ export class Player extends BaseGameObject {
             this._animTicker -= dt;
 
             if (this._animTicker <= 0) {
+                if (this.animType === GameConfig.Anim.Cook) {
+                    this.weaponManager.throwThrowable();
+                }
                 this.animType = GameConfig.Anim.None;
                 this._animTicker = 0;
                 this.animSeq++;
