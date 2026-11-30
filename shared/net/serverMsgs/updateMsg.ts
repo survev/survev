@@ -271,6 +271,124 @@ function deserializeGasData(s: BitStream, data: GasData) {
     data.radNew = s.readFloat(0, 2048, 16);
 }
 
+export interface Bullet {
+    playerId: number;
+    startPos: Vec2;
+    pos: Vec2;
+    dir: Vec2;
+    bulletType: string;
+    layer: number;
+    varianceT: number;
+    distAdjIdx: number;
+    clipDistance: boolean;
+    distance: number;
+    shotFx: boolean;
+    shotSourceType: string;
+    shotOffhand: boolean;
+    lastShot: boolean;
+    reflectCount: number;
+    reflectObjId: number;
+    hasSpecialFx: boolean;
+    shotAlt: boolean;
+    splinter: boolean;
+    trailSaturated: boolean;
+    apRounds: boolean;
+    highVelocity: boolean;
+    combatStims: boolean;
+    trailSmall: boolean;
+    trailThick: boolean;
+    speedMult: number;
+    distanceMult: number;
+    hasModifier: boolean;
+}
+
+function serializeBullet(s: BitStream, bullet: Bullet) {
+    s.writeUint16(bullet.playerId);
+    s.writeMapPos(bullet.startPos);
+    s.writeUnitVec(bullet.dir, 8);
+    s.writeGameType(bullet.bulletType);
+    s.writeBits(bullet.layer, 2);
+    s.writeFloat(bullet.varianceT, 0, 1, 4);
+    s.writeBits(bullet.distAdjIdx, 4);
+    s.writeBoolean(bullet.clipDistance);
+    if (bullet.clipDistance) {
+        s.writeFloat(bullet.distance, 0, Constants.MaxPosition, 16);
+    }
+    s.writeBoolean(bullet.shotFx);
+    if (bullet.shotFx) {
+        s.writeGameType(bullet.shotSourceType);
+        s.writeBoolean(bullet.shotOffhand);
+        s.writeBoolean(bullet.lastShot);
+    }
+    s.writeBoolean(bullet.reflectCount > 0);
+    if (bullet.reflectCount > 0) {
+        s.writeBits(bullet.reflectCount, 2);
+        s.writeUint16(bullet.reflectObjId);
+    }
+    s.writeBoolean(bullet.hasModifier);
+    if (bullet.hasModifier) {
+        s.writeFloat(bullet.speedMult, 0.5, 2, 8);
+        s.writeFloat(bullet.distanceMult, 0.5, 2, 8);
+    }
+    s.writeBoolean(bullet.hasSpecialFx);
+
+    if (bullet.hasSpecialFx) {
+        s.writeBoolean(bullet.shotAlt);
+        s.writeBoolean(bullet.splinter);
+        s.writeBoolean(bullet.trailSaturated);
+        s.writeBoolean(bullet.apRounds);
+        s.writeBoolean(bullet.highVelocity);
+        s.writeBoolean(bullet.combatStims);
+        s.writeBoolean(bullet.trailSmall);
+        s.writeBoolean(bullet.trailThick);
+    }
+}
+
+function deserializeBullet(s: BitStream, bullet: Bullet) {
+    bullet.playerId = s.readUint16();
+    bullet.pos = s.readMapPos();
+    bullet.dir = s.readUnitVec(8);
+    bullet.bulletType = s.readGameType();
+    bullet.layer = s.readBits(2);
+    bullet.varianceT = s.readFloat(0, 1, 4);
+    bullet.distAdjIdx = s.readBits(4);
+    bullet.clipDistance = s.readBoolean();
+    if (bullet.clipDistance) {
+        bullet.distance = s.readFloat(0, Constants.MaxPosition, 16);
+    }
+    bullet.shotFx = s.readBoolean();
+    if (bullet.shotFx) {
+        bullet.shotSourceType = s.readGameType();
+        bullet.shotOffhand = s.readBoolean();
+        bullet.lastShot = s.readBoolean();
+    }
+    bullet.reflectCount = 0;
+    bullet.reflectObjId = 0;
+    if (s.readBoolean()) {
+        bullet.reflectCount = s.readBits(2);
+        bullet.reflectObjId = s.readUint16();
+    }
+    bullet.speedMult = 1;
+    bullet.distanceMult = 1;
+    bullet.hasModifier = s.readBoolean();
+    if (bullet.hasModifier) {
+        bullet.speedMult = s.readFloat(0.5, 2, 8);
+        bullet.distanceMult = s.readFloat(0.5, 2, 8);
+    }
+
+    bullet.hasSpecialFx = s.readBoolean();
+    if (bullet.hasSpecialFx) {
+        bullet.shotAlt = s.readBoolean();
+        bullet.splinter = s.readBoolean();
+        bullet.trailSaturated = s.readBoolean();
+        bullet.apRounds = s.readBoolean();
+        bullet.highVelocity = s.readBoolean();
+        bullet.combatStims = s.readBoolean();
+        bullet.trailSmall = s.readBoolean();
+        bullet.trailThick = s.readBoolean();
+    }
+}
+
 enum UpdateExtFlags {
     DeletedObjects = 1 << 0,
     FullObjects = 1 << 1,
@@ -415,45 +533,7 @@ export class UpdateMsg implements AbstractServerMsg {
 
         if (this.bullets.length) {
             s.writeArray(this.bullets, 8, (bullet) => {
-                s.writeUint16(bullet.playerId);
-                s.writeMapPos(bullet.startPos);
-                s.writeUnitVec(bullet.dir, 8);
-                s.writeGameType(bullet.bulletType);
-                s.writeBits(bullet.layer, 2);
-                s.writeFloat(bullet.varianceT, 0, 1, 4);
-                s.writeBits(bullet.distAdjIdx, 4);
-                s.writeBoolean(bullet.clipDistance);
-                if (bullet.clipDistance) {
-                    s.writeFloat(bullet.distance, 0, Constants.MaxPosition, 16);
-                }
-                s.writeBoolean(bullet.shotFx);
-                if (bullet.shotFx) {
-                    s.writeGameType(bullet.shotSourceType);
-                    s.writeBoolean(bullet.shotOffhand);
-                    s.writeBoolean(bullet.lastShot);
-                }
-                s.writeBoolean(bullet.reflectCount > 0);
-                if (bullet.reflectCount > 0) {
-                    s.writeBits(bullet.reflectCount, 2);
-                    s.writeUint16(bullet.reflectObjId);
-                }
-                s.writeBoolean(bullet.hasModifier);
-                if (bullet.hasModifier) {
-                    s.writeFloat(bullet.speedMult, 0.5, 2, 8);
-                    s.writeFloat(bullet.distanceMult, 0.5, 2, 8);
-                }
-                s.writeBoolean(bullet.hasSpecialFx);
-
-                if (bullet.hasSpecialFx) {
-                    s.writeBoolean(bullet.shotAlt);
-                    s.writeBoolean(bullet.splinter);
-                    s.writeBoolean(bullet.trailSaturated);
-                    s.writeBoolean(bullet.apRounds);
-                    s.writeBoolean(bullet.highVelocity);
-                    s.writeBoolean(bullet.combatStims);
-                    s.writeBoolean(bullet.trailSmall);
-                    s.writeBoolean(bullet.trailThick);
-                }
+                serializeBullet(s, bullet);
             });
 
             s.writeAlignToNextByte();
@@ -630,50 +710,7 @@ export class UpdateMsg implements AbstractServerMsg {
         if ((flags & UpdateExtFlags.Bullets) != 0) {
             this.bullets = s.readArray(8, () => {
                 const bullet = {} as Bullet;
-
-                bullet.playerId = s.readUint16();
-                bullet.pos = s.readMapPos();
-                bullet.dir = s.readUnitVec(8);
-                bullet.bulletType = s.readGameType();
-                bullet.layer = s.readBits(2);
-                bullet.varianceT = s.readFloat(0, 1, 4);
-                bullet.distAdjIdx = s.readBits(4);
-                bullet.clipDistance = s.readBoolean();
-                if (bullet.clipDistance) {
-                    bullet.distance = s.readFloat(0, Constants.MaxPosition, 16);
-                }
-                bullet.shotFx = s.readBoolean();
-                if (bullet.shotFx) {
-                    bullet.shotSourceType = s.readGameType();
-                    bullet.shotOffhand = s.readBoolean();
-                    bullet.lastShot = s.readBoolean();
-                }
-                bullet.reflectCount = 0;
-                bullet.reflectObjId = 0;
-                if (s.readBoolean()) {
-                    bullet.reflectCount = s.readBits(2);
-                    bullet.reflectObjId = s.readUint16();
-                }
-                bullet.speedMult = 1;
-                bullet.distanceMult = 1;
-                bullet.hasModifier = s.readBoolean();
-                if (bullet.hasModifier) {
-                    bullet.speedMult = s.readFloat(0.5, 2, 8);
-                    bullet.distanceMult = s.readFloat(0.5, 2, 8);
-                }
-
-                bullet.hasSpecialFx = s.readBoolean();
-                if (bullet.hasSpecialFx) {
-                    bullet.shotAlt = s.readBoolean();
-                    bullet.splinter = s.readBoolean();
-                    bullet.trailSaturated = s.readBoolean();
-                    bullet.apRounds = s.readBoolean();
-                    bullet.highVelocity = s.readBoolean();
-                    bullet.combatStims = s.readBoolean();
-                    bullet.trailSmall = s.readBoolean();
-                    bullet.trailThick = s.readBoolean();
-                }
-
+                deserializeBullet(s, bullet);
                 return bullet;
             });
 
@@ -771,37 +808,6 @@ export function getPlayerStatusUpdateRate(factionMode: boolean) {
         return 0.5;
     }
     return 0.25;
-}
-
-export interface Bullet {
-    playerId: number;
-    startPos: Vec2;
-    pos: Vec2;
-    dir: Vec2;
-    bulletType: string;
-    layer: number;
-    varianceT: number;
-    distAdjIdx: number;
-    clipDistance: boolean;
-    distance: number;
-    shotFx: boolean;
-    shotSourceType: string;
-    shotOffhand: boolean;
-    lastShot: boolean;
-    reflectCount: number;
-    reflectObjId: number;
-    hasSpecialFx: boolean;
-    shotAlt: boolean;
-    splinter: boolean;
-    trailSaturated: boolean;
-    apRounds: boolean;
-    highVelocity: boolean;
-    combatStims: boolean;
-    trailSmall: boolean;
-    trailThick: boolean;
-    speedMult: number;
-    distanceMult: number;
-    hasModifier: boolean;
 }
 
 export interface Explosion {
