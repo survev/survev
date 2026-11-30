@@ -211,18 +211,15 @@ export class Bot {
                     this.objectCreator.deleteObj(msg.delObjIds[i]);
                 }
 
-                // Update full objects
-                for (let i = 0; i < msg.fullObjects.length; i++) {
-                    const obj = msg.fullObjects[i];
-                    this.objectCreator.updateObjFull(obj.__type, obj.__id, obj);
+                // Update objects
+                for (let i = 0; i < msg.dirtyObjs.length; i++) {
+                    const obj = msg.dirtyObjs[i];
+                    if (obj.fullDirty) {
+                        this.objectCreator.updateObjFull(obj.__type, obj.__id, obj);
+                    } else {
+                        this.objectCreator.updateObjPart(obj.__id, obj);
+                    }
                 }
-
-                // Update partial objects
-                for (let i = 0; i < msg.partObjects.length; i++) {
-                    const obj = msg.partObjects[i];
-                    this.objectCreator.updateObjPart(obj.__id, obj);
-                }
-
                 break;
             }
             case net.ServerMsgType.GameOver: {

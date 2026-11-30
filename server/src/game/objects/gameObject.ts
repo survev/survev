@@ -52,13 +52,17 @@ export interface DamageParams {
 
 const MAX_ID = 65535;
 
+export const enum DirtyFlags {
+    Part = 1 << 0,
+    Full = 1 << 1,
+}
+
 export class ObjectRegister {
     objects: Array<GameObject | undefined> = [];
     idToObj: Array<GameObject | null> = [];
 
     idToType = new Uint8Array(MAX_ID);
-    dirtyPart = new Uint8Array(MAX_ID);
-    dirtyFull = new Uint8Array(MAX_ID);
+    dirtyFlags = new Uint8Array(MAX_ID);
 
     deletedObjs: GameObject[] = [];
 
@@ -120,8 +124,7 @@ export class ObjectRegister {
         this.objects[obj.__arrayIdx] = obj;
         this.idToObj[id] = obj;
         this.idToType[id] = type;
-        this.dirtyPart[id] = 1;
-        this.dirtyFull[id] = 1;
+        this.dirtyFlags[id] |= DirtyFlags.Full;
         this.grid.addObject(obj);
     }
 
@@ -138,8 +141,7 @@ export class ObjectRegister {
         this.freeId(obj.__type, obj.__id);
 
         this.idToType[obj.__id] = 0;
-        this.dirtyPart[obj.__id] = 0;
-        this.dirtyFull[obj.__id] = 0;
+        this.dirtyFlags[obj.__id] = 0;
 
         obj.__id = 0;
         // @ts-expect-error type is readonly for proper type to object class casting
@@ -150,9 +152,10 @@ export class ObjectRegister {
         for (let i = 0; i < this.objects.length; i++) {
             const obj = this.objects[i]!;
             const id = obj.__id;
-            if (this.dirtyFull[id]) {
+            const flag = this.dirtyFlags[id];
+            if (flag & DirtyFlags.Full) {
                 obj.serializeFull();
-            } else if (this.dirtyPart[id]) {
+            } else if (flag & DirtyFlags.Part) {
                 obj.serializePartial();
             }
         }
@@ -163,8 +166,7 @@ export class ObjectRegister {
             this.unregister(this.deletedObjs[i]);
         }
         this.deletedObjs.length = 0;
-        this.dirtyFull.fill(0);
-        this.dirtyPart.fill(0);
+        this.dirtyFlags.fill(0);
     }
 }
 
@@ -201,7 +203,7 @@ export abstract class BaseGameObject {
 
         const sFns = ObjectSerializeFns[this.__type];
 
-        this.partialStream = new BitStream(new ArrayBuffer(3 + sFns.serializedPartialSize));
+        this.partialStream = new BitStream(new ArrayBuffer(2 + sFns.serializedPartialSize));
         this.fullStream = new BitStream(new ArrayBuffer(sFns.serializedFullSize));
         this.serializeFull();
     }
@@ -216,7 +218,6 @@ export abstract class BaseGameObject {
         assert(this.__id !== 0 && this.__type !== 0, "Object not registered");
 
         this.partialStream.index = 0;
-        this.partialStream.writeUint8(this.__type);
         this.partialStream.writeUint16(this.__id);
 
         (
@@ -249,11 +250,11 @@ export abstract class BaseGameObject {
     }
 
     setDirty() {
-        this.game.objectRegister.dirtyFull[this.__id] = 1;
+        this.game.objectRegister.dirtyFlags[this.__id] |= DirtyFlags.Full;
     }
 
     setPartDirty() {
-        this.game.objectRegister.dirtyPart[this.__id] = 1;
+        this.game.objectRegister.dirtyFlags[this.__id] |= DirtyFlags.Part;
     }
 
     checkStairs(objs: GameObject[], rad: number): Structure["stairs"][0] | undefined {
@@ -325,8 +326,7 @@ export abstract class BaseGameObject {
         }
         this.game.grid.remove(this as unknown as GameObject);
         this.game.objectRegister.deletedObjs.push(this as unknown as GameObject);
-        this.game.objectRegister.dirtyPart[this.__id] = 0;
-        this.game.objectRegister.dirtyFull[this.__id] = 0;
+        this.game.objectRegister.dirtyFlags[this.__id] = 0;
         this.destroyed = true;
     }
 }

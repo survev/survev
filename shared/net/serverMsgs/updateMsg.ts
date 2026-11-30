@@ -391,7 +391,7 @@ function deserializeBullet(s: BitStream, bullet: Bullet) {
 
 enum UpdateExtFlags {
     DeletedObjects = 1 << 0,
-    FullObjects = 1 << 1,
+    DirtyObjects = 1 << 1,
     ActivePlayerId = 1 << 2,
     Gas = 1 << 3,
     GasCircle = 1 << 4,
@@ -412,22 +412,15 @@ export class UpdateMsg implements AbstractServerMsg {
     readonly type = ServerMsgType.Update;
 
     delObjIds: number[] = [];
-    fullObjects: Array<
+    dirtyObjs: Array<
         & ObjectsFullData[ObjectType]
         & ObjectsPartialData[ObjectType]
         & {
             __id: number;
             __type: ObjectType;
+            fullDirty: boolean;
             partialStream: BitStream;
             fullStream: BitStream;
-        }
-    > = [];
-
-    partObjects: Array<
-        ObjectsPartialData[ObjectType] & {
-            __id: number;
-            __type: ObjectType;
-            partialStream: BitStream;
         }
     > = [];
 
@@ -475,18 +468,18 @@ export class UpdateMsg implements AbstractServerMsg {
             flags |= UpdateExtFlags.DeletedObjects;
         }
 
-        if (this.fullObjects.length) {
-            s.writeArray(this.fullObjects, 16, (obj) => {
+        if (this.dirtyObjs.length) {
+            s.writeArray(this.dirtyObjs, 16, (obj) => {
+                s.writeBoolean(obj.fullDirty);
+                s.writeBits(obj.__type, 7);
                 s.writeBytes(obj.partialStream, 0, obj.partialStream.byteIndex);
-                s.writeBytes(obj.fullStream, 0, obj.fullStream.byteIndex);
+                if (obj.fullDirty) {
+                    s.writeBytes(obj.fullStream, 0, obj.fullStream.byteIndex);
+                }
             });
 
-            flags |= UpdateExtFlags.FullObjects;
+            flags |= UpdateExtFlags.DirtyObjects;
         }
-
-        s.writeArray(this.partObjects, 16, (obj) => {
-            s.writeBytes(obj.partialStream, 0, obj.partialStream.byteIndex);
-        });
 
         if (this.activePlayerIdDirty) {
             s.writeUint16(this.activePlayerId);
@@ -633,34 +626,24 @@ export class UpdateMsg implements AbstractServerMsg {
             });
         }
 
-        if ((flags & UpdateExtFlags.FullObjects) != 0) {
-            this.fullObjects = s.readArray(16, () => {
-                const data = {} as this["fullObjects"][0];
-                data.__type = s.readUint8();
+        if ((flags & UpdateExtFlags.DirtyObjects) != 0) {
+            this.dirtyObjs = s.readArray(16, () => {
+                const data = {} as this["dirtyObjs"][0];
+                data.fullDirty = s.readBoolean();
+                data.__type = s.readBits(7);
                 data.__id = s.readUint16();
 
                 ObjectSerializeFns[data.__type].deserializePart(s, data as any);
                 s.readAlignToNextByte();
 
-                ObjectSerializeFns[data.__type].deserializeFull(s, data as any);
-                s.readAlignToNextByte();
+                if (data.fullDirty) {
+                    ObjectSerializeFns[data.__type].deserializeFull(s, data as any);
+                    s.readAlignToNextByte();
+                }
 
                 return data;
             });
         }
-
-        this.partObjects = s.readArray(16, () => {
-            const data = {} as this["partObjects"][0];
-            data.__type = s.readUint8();
-            data.__id = s.readUint16();
-
-            // temporary disabled because of issues
-            // data.__type = objectCreator.m_getTypeById(data.__id, s);
-            ObjectSerializeFns[data.__type].deserializePart(s, data as any);
-
-            s.readAlignToNextByte();
-            return data;
-        });
 
         if ((flags & UpdateExtFlags.ActivePlayerId) != 0) {
             this.activePlayerId = s.readUint16();

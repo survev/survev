@@ -13,7 +13,7 @@ import { v2 } from "../../../shared/utils/v2.ts";
 import { Config } from "../config.ts";
 
 import type { Game, JoinTokenData, SpectateTokenData } from "./game.ts";
-import type { GameObject } from "./objects/gameObject.ts";
+import { DirtyFlags, type GameObject } from "./objects/gameObject.ts";
 import type { MapIndicator } from "./objects/mapIndicator.ts";
 import type { Player } from "./objects/player.ts";
 import type { ClientSocket } from "./socket.ts";
@@ -455,13 +455,16 @@ export class Client {
         }
 
         for (const obj of newVisibleObjects) {
-            if (
-                !this.visibleObjects.has(obj)
-                || game.objectRegister.dirtyFull[obj.__id]
-            ) {
-                updateMsg.fullObjects.push(obj);
-            } else if (game.objectRegister.dirtyPart[obj.__id]) {
-                updateMsg.partObjects.push(obj);
+            const isNew = !this.visibleObjects.has(obj);
+            const dirtyFlag = game.objectRegister.dirtyFlags[obj.__id];
+            if (isNew || dirtyFlag !== 0) {
+                updateMsg.dirtyObjs.push({
+                    __id: obj.__id,
+                    __type: obj.__type,
+                    fullDirty: isNew || (dirtyFlag & DirtyFlags.Full) !== 0,
+                    partialStream: obj.partialStream,
+                    fullStream: obj.fullStream,
+                });
             }
         }
 

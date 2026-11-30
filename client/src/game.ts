@@ -1115,30 +1115,29 @@ export class Game {
             this.m_objectCreator.m_deleteObj(msg.delObjIds[i]);
         }
 
-        // Update full objects
-        for (let i = 0; i < msg.fullObjects.length; i++) {
-            const obj = msg.fullObjects[i];
-            this.m_objectCreator.m_updateObjFull(obj.__type, obj.__id, obj, ctx);
-        }
+        // Update objects
+        for (let i = 0; i < msg.dirtyObjs.length; i++) {
+            const obj = msg.dirtyObjs[i];
 
-        // Update partial objects
-        for (let i = 0; i < msg.partObjects.length; i++) {
-            const obj = msg.partObjects[i];
+            if (obj.fullDirty) {
+                this.m_objectCreator.m_updateObjFull(obj.__type, obj.__id, obj, ctx);
+            } else {
+                const clientType = this.m_objectCreator.m_getObjById(obj.__id)?.__type ?? 0;
+                if (obj.__type !== clientType) {
+                    const errString = `updateObjPart: type mismatch, received ${obj.__type}, client has ${clientType};`;
+                    errorLogManager.logError(errString, {
+                        id: obj.__id,
+                        ids: Object.keys(this.m_objectCreator.m_idToObj),
+                        msg,
+                    });
+                    console.error(errString);
+                    continue;
+                }
 
-            const clientType = this.m_objectCreator.m_getObjById(obj.__id)?.__type ?? 0;
-            if (obj.__type !== clientType) {
-                const errString = `updateObjPart: type mismatch, received ${obj.__type}, client has ${clientType};`;
-                errorLogManager.logError(errString, {
-                    id: obj.__id,
-                    ids: Object.keys(this.m_objectCreator.m_idToObj),
-                    msg,
-                });
-                console.error(errString);
-                continue;
+                this.m_objectCreator.m_updateObjPart(obj.__id, obj, ctx);
             }
-
-            this.m_objectCreator.m_updateObjPart(obj.__id, obj, ctx);
         }
+
         this.m_spectating = this.m_activeId != this.m_localId;
         this.m_activePlayer = this.m_playerBarn.getPlayerById(this.m_activeId)!;
         this.m_activePlayer.m_setLocalData(msg.activePlayerData);
