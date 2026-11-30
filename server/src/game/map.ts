@@ -1760,12 +1760,13 @@ export class GameMap {
             const def = MapObjectDefs.typeToDef(type);
 
             let width = selectedRiver.getWaterWidth(t);
-            if (def.type === "obstacle") {
-                let circle = def.collision.type === collider.Type.Circle
-                    ? def.collision
-                    : coldet.aabbToCircle(def.collision.min, def.collision.max);
-                width -= circle.rad + 1;
-            }
+
+            const bounds = mapHelpers.getBoundingCollider(type);
+            let circle = bounds.type === collider.Type.Circle
+                ? bounds
+                : coldet.aabbToCircle(bounds.min, bounds.max);
+            width -= circle.rad + 1;
+
             if (def.terrain?.riverShore) {
                 width += selectedRiver.shoreWidth / 4;
             }
