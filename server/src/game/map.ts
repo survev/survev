@@ -1275,19 +1275,33 @@ export class GameMap {
                 }
             }
         } else {
-            const bounds = collider.transform(
-                mapHelpers.getBoundingCollider(type),
-                pos,
-                rot,
-                scale,
-            );
-            const colliders = this.grid.intersectCollider(bounds);
+            const obstacleBounds = [
+                collider.transform(
+                    mapHelpers.getBoundingCollider(type),
+                    pos,
+                    rot,
+                    scale,
+                ),
+            ];
 
-            for (let i = 0; i < colliders.length; i++) {
-                const coll = colliders[i];
-                if (coll.layer !== 0 || coll.type !== "obstacle") continue;
-                if (coldet.test(coll.collision, bounds)) {
-                    return false;
+            if (def.type === "obstacle" && def.mapObstacleBounds) {
+                for (let i = 0; i < def.mapObstacleBounds.length; i++) {
+                    const bound = collider.transform(def.mapObstacleBounds[i], pos, rot, scale);
+                    obstacleBounds.push(bound);
+                }
+            }
+            const aabb = collider.createBounding(obstacleBounds);
+
+            const gridColls = this.grid.intersectCollider(aabb);
+
+            for (let i = 0; i < obstacleBounds.length; i++) {
+                const bound = obstacleBounds[i];
+                for (let j = 0; j < gridColls.length; j++) {
+                    const gridColl = gridColls[j];
+                    if (gridColl.layer !== 0 || gridColl.type !== "obstacle") continue;
+                    if (coldet.test(gridColl.collision, bound)) {
+                        return false;
+                    }
                 }
             }
         }
