@@ -226,8 +226,6 @@ export const ExplosionDefs: Record<string, ExplosionDef> = {
         shrapnelType: "",
         explosionEffectType: "potato_lmgshot",
         decalType: "",
-        freezeDuration: 0.25,
-        frozenSprites: ["player-mash-01.img", "player-mash-02.img", "player-mash-03.img"],
     },
     explosion_bomb_iron: {
         type: "explosion",

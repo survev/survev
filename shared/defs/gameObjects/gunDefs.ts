@@ -923,6 +923,7 @@ export const BaseDefs: Record<string, GunDef> = {
         caseTiming: "shoot",
         ammo: "308sub",
         ammoSpawnCount: 40,
+        noPotatoSwap: true,
         maxClip: 10,
         maxReload: 10,
         extendedClip: 20,
@@ -1573,6 +1574,7 @@ export const BaseDefs: Record<string, GunDef> = {
         ammo: "308sub",
         aimDelay: true,
         ammoSpawnCount: 20,
+        noPotatoSwap: true,
         maxClip: 5,
         maxReload: 5,
         extendedClip: 7,
@@ -3656,7 +3658,6 @@ const SkinDefs: Record<string, GunDef> = {
     }),
     awc_winter: defineGunSkin("awc", {
         name: "AWM-S",
-        noPotatoSwap: true,
         worldImg: {
             sprite: "gun-awc-02.img",
         },
