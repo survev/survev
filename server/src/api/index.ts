@@ -40,11 +40,16 @@ process.on("uncaughtException", async (err) => {
     process.exit(1);
 });
 
+// the path is URI-decoded, so escape control chars (e.g. %0A) before logging it
+function escapeLogPath(path: string) {
+    return path.replace(/\p{Cc}/gu, (ch) => `\\u${ch.charCodeAt(0).toString(16).padStart(4, "0")}`);
+}
+
 const app = new Hono();
 const { injectWebSocket, upgradeWebSocket } = createNodeWebSocket({ app });
 
 app.onError((err: unknown, c) => {
-    server.logger.error(`${c.req.path} Error:`, err);
+    server.logger.error(`${escapeLogPath(c.req.path)} Error:`, err);
     if (err instanceof HTTPException) {
         return err.getResponse();
     }
@@ -53,7 +58,7 @@ app.onError((err: unknown, c) => {
 
 if (server.logger.config.debugLogs) {
     app.use("*", async (ctx, next) => {
-        const url = ctx.req.path;
+        const url = escapeLogPath(ctx.req.path);
         server.logger.debug(`start: ${url}`);
         const start = performance.now();
         await next();
