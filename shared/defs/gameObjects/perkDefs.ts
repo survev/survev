@@ -31,8 +31,8 @@ export const PerkProperties = {
     },
     reinforced: {
         scale: 0.4,
-        damageReduction: 0.55,
-        explosionDamageReduction: 0.8,
+        damageReduction: 0.5,
+        explosionDamageReduction: 0.7,
         gunEquipSpeed: 1,
     },
     amped_explosives: {
