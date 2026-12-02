@@ -1647,7 +1647,7 @@ const Sounds: Record<string, Record<string, SoundDef>> = {
         },
         ambient_wind_03: {
             path: "audio/ambient/ambient_wind_03.mp3",
-            volume: 0.33,
+            volume: 0.2,
         },
         ambient_campfire_01: {
             path: "audio/ambient/ambient_campfire_01.mp3",
