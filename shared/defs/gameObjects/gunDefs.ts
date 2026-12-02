@@ -1383,7 +1383,7 @@ export const BaseDefs: Record<string, GunDef> = {
         headshotMult: 2,
         speed: { equip: -1, attack: -3 },
         lootImg: {
-            sprite: "loot-weapon-qbb97.img",
+            sprite: "loot-weapon-m60.img",
             tint: 0xff00,
             border: "loot-circle-outer-01.img",
             borderTint: 0,
