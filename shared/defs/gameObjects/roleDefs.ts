@@ -464,20 +464,20 @@ export const RoleDefs: Record<string, RoleDef> = {
                     getTeamWeapon(
                         {
                             [FactionTeam.Red]: util.weightedRandom([
-                                { type: "m249", ammo: 100, fillInv: true, weight: 1 },
-                                { type: "pkp", ammo: 200, fillInv: true, weight: 1 },
+                                { type: "m249", ammo: 150, fillInv: true, weight: 1 },
+                                { type: "pkp", ammo: 250, fillInv: true, weight: 1 },
                             ]),
                             [FactionTeam.Blue]: util.weightedRandom([
-                                { type: "m249", ammo: 100, fillInv: true, weight: 1 },
-                                { type: "pkp", ammo: 200, fillInv: true, weight: 1 },
+                                { type: "m249", ammo: 150, fillInv: true, weight: 1 },
+                                { type: "pkp", ammo: 250, fillInv: true, weight: 1 },
                             ]),
                         },
                         teamcolor,
                     ),
                 { type: "", ammo: 0 },
-                { type: "mirv", ammo: 8 },
+                { type: "mirv", ammo: 10 },
             ],
-            backpack: "backpack03",
+            backpack: "backpack04",
             helmet: (teamcolor: FactionTeam) =>
                 getTeamHelmet(
                     {
