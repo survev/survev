@@ -777,7 +777,7 @@ export const CrateDefs: Record<string, ObstacleDef> = {
         map: { display: false },
         img: {
             sprite: "map-crate-12.img",
-            residue: "map-crate-res-03.img",
+            residue: "map-crate-res-03f.img",
         },
         sound: { explode: "crate_break_01" },
     }),
@@ -803,7 +803,7 @@ export const CrateDefs: Record<string, ObstacleDef> = {
         map: { display: false },
         img: {
             sprite: "map-crate-12.img",
-            residue: "map-crate-res-03.img",
+            residue: "map-crate-res-03f.img",
         },
         sound: { explode: "crate_break_01" },
     }),
@@ -823,7 +823,7 @@ export const CrateDefs: Record<string, ObstacleDef> = {
         map: { display: false },
         img: {
             sprite: "map-crate-13.img",
-            residue: "map-crate-res-03.img",
+            residue: "map-crate-res-03f.img",
         },
         sound: { explode: "crate_break_01" },
     }),
@@ -853,7 +853,7 @@ export const CrateDefs: Record<string, ObstacleDef> = {
         map: { display: false },
         img: {
             sprite: "map-crate-13.img",
-            residue: "map-crate-res-03.img",
+            residue: "map-crate-res-03f.img",
         },
         sound: { explode: "crate_break_01" },
     }),
@@ -885,7 +885,7 @@ export const CrateDefs: Record<string, ObstacleDef> = {
         map: { display: false },
         img: {
             sprite: "map-crate-13.img",
-            residue: "map-crate-res-03.img",
+            residue: "map-crate-res-03f.img",
         },
         sound: { explode: "crate_break_01" },
     }),
