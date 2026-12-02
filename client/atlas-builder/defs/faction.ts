@@ -22,10 +22,12 @@ export const FactionAtlas: AtlasDef = {
         "map/map-complex-warehouse-floor-04b.svg",
 
         "map/map-crate-02f.svg",
+        "map/map-crate-02fx.svg",
 
         "map/map-crate-12.svg",
         "map/map-crate-13.svg",
         "map/map-crate-22.svg",
+        "map/map-crate-22x.svg",
 
         "map/map-statue-01.svg",
         "map/map-statue-top-01.svg",
