@@ -662,7 +662,7 @@ export class WeaponManager {
         const def = GameObjectDefs.typeToDefSafe(this.weapons[weapIdx].type) as GunDef;
         if (!def) return false;
 
-        if (this.player.role !== "leader") return true;
+        if (this.player.role !== "leader" && this.player.role !== "lieutenant") return true;
 
         return def.ammo !== "flare" || this.player.hasFiredFlare;
     }
