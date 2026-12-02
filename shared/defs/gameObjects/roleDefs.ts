@@ -221,7 +221,7 @@ export const RoleDefs: Record<string, RoleDef> = {
         perks: ["firepower"],
         defaultItems: createDefaultItems({
             weapons: [
-                { type: "", ammo: 0 },
+                { type: "flare_gun", ammo: 1 },
                 (teamcolor: FactionTeam) =>
                     getTeamWeapon(
                         {

@@ -952,7 +952,7 @@ export class Player extends BaseGameObject {
             roleDef = util.mergeDeep<RoleDef>({}, roleDef, roleOverride);
         }
 
-        if (role === "leader") {
+        if (role === "leader" || role === "lieutenant") {
             this.hasFiredFlare = false;
             this.flareTimer = 15;
         }
@@ -1556,7 +1556,7 @@ export class Player extends BaseGameObject {
             }
         }
 
-        if (this.role === "leader" && !this.hasFiredFlare && this.flareTimer > 0) {
+        if ((this.role === "leader" || this.role === "lieutenant") && !this.hasFiredFlare && this.flareTimer > 0) {
             this.flareTimer -= dt;
             if (this.flareTimer <= 0) {
                 const flareGunIndex = this.weapons.findIndex(
