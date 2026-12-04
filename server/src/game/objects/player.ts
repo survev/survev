@@ -3645,9 +3645,9 @@ export class Player extends BaseGameObject {
         const players: Player[] = this.game.modeManager.getPlayerStatusPlayers(this)!;
         return players.map((p) => {
             const layerVisible = p.teamId === this.teamId || this.layer >= 2 || util.sameLayer(this.layer, p.layer);
-            const visible = layerVisible && (p.teamId === this.teamId || p.timeUntilHidden > 0);
+            const visible = Boolean(layerVisible && (p.teamId === this.teamId || p.timeUntilHidden > 0));
             return {
-                hasData: visible || (layerVisible && p.playerStatusDirty),
+                hasData: Boolean(visible || (layerVisible && p.playerStatusDirty)),
                 pos: p.pos,
                 visible,
                 dead: p.dead,
