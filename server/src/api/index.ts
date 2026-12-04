@@ -215,8 +215,7 @@ app.post("/api/report_error", rateLimitMiddleware(5, 60 * 1000), async (c) => {
 
 // reset player count to 0 if region seems to be down
 setInterval(() => {
-    for (const regionId in server.regions) {
-        const region = server.regions[regionId];
+    for (const [regionId, region] of server.regions.entries()) {
         if (Date.now() - region.lastUpdateTime > 60000) {
             server.logger.warn(
                 `Region ${regionId} has not sent player count in more than 60 seconds`,

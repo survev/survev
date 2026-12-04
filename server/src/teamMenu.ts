@@ -172,8 +172,8 @@ class Room {
 
     setProps(props: ClientRoomData) {
         let region = props.region;
-        if (!(region in Config.regions)) {
-            region = Object.keys(Config.regions)[0];
+        if (!this.teamMenu.server.regions.has(region)) {
+            region = [...this.teamMenu.server.regions.keys()][0];
         }
         this.data.region = region;
 
@@ -236,8 +236,8 @@ class Room {
         this.sendState();
 
         let region = data.region;
-        if (!(region in Config.regions)) {
-            region = Object.keys(Config.regions)[0];
+        if (!this.teamMenu.server.regions.has(region)) {
+            region = [...this.teamMenu.server.regions.keys()][0];
         }
         this.data.region = region;
 
