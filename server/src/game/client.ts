@@ -495,6 +495,13 @@ export class Client {
         const rect = collider.createAabbExtents(player.pos, v2.create(width, height));
 
         const newVisibleObjects = game.grid.intersectAABBSet(rect);
+        if (player.layer < 2) {
+        for (const obj of newVisibleObjects) {
+            if (obj.__type === ObjectType.Player && !util.sameLayer(player.layer, obj.layer)) {
+                newVisibleObjects.delete(obj);
+            }
+        }
+        }
         // client crashes if active player is not visible
         // so make sure its always added to visible objects
         newVisibleObjects.add(player);
