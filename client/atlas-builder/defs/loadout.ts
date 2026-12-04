@@ -263,6 +263,7 @@ export const LoadoutAtlas: AtlasDef = {
         "gui/player-medic.svg",
         "gui/player-captain.svg",
         "gui/player-last-man.svg",
+        "gui/player-lieutenant.svg",
         "gui/player-patch-blue.svg",
         "gui/player-patch-red.svg",
         "gui/player-renegade.svg",

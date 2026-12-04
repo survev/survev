@@ -214,6 +214,9 @@ export const RoleDefs: Record<string, RoleDef> = {
         announce: true,
         killFeed: { assign: true },
         sound: { assign: "lt_assigned_01" },
+        mapIcon: {
+            alive: "player-lieutenant.img",
+        },
         assignEffects: {
             health: 100,
             adrenaline: 50,
