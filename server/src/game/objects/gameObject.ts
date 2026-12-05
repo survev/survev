@@ -59,6 +59,7 @@ export class ObjectRegister {
     idToType = new Uint8Array(MAX_ID);
     dirtyPart = new Uint8Array(MAX_ID);
     dirtyFull = new Uint8Array(MAX_ID);
+    dirtyObjs: BaseGameObject[] = [];
 
     deletedObjs: GameObject[] = [];
 
@@ -111,6 +112,13 @@ export class ObjectRegister {
         this.freeLists[type].push(id);
     }
 
+    markDirty(obj: BaseGameObject, full: boolean) {
+        const id = obj.__id;
+        if (!id) return;
+        if (!this.dirtyFull[id] && !this.dirtyPart[id]) this.dirtyObjs.push(obj);
+        (full ? this.dirtyFull : this.dirtyPart)[id] = 1;
+    }
+
     register(obj: GameObject) {
         const type = obj.__type;
         const id = this.allocId(type);
@@ -122,6 +130,7 @@ export class ObjectRegister {
         this.idToType[id] = type;
         this.dirtyPart[id] = 1;
         this.dirtyFull[id] = 1;
+        this.dirtyObjs.push(obj);
         this.grid.addObject(obj);
     }
 
@@ -147,8 +156,8 @@ export class ObjectRegister {
     }
 
     serializeObjs() {
-        for (let i = 0; i < this.objects.length; i++) {
-            const obj = this.objects[i]!;
+        for (let i = 0; i < this.dirtyObjs.length; i++) {
+            const obj = this.dirtyObjs[i];
             const id = obj.__id;
             if (this.dirtyFull[id]) {
                 obj.serializeFull();
@@ -159,12 +168,16 @@ export class ObjectRegister {
     }
 
     flush() {
+        for (let i = 0; i < this.dirtyObjs.length; i++) {
+            const id = this.dirtyObjs[i].__id;
+            this.dirtyFull[id] = 0;
+            this.dirtyPart[id] = 0;
+        }
+        this.dirtyObjs.length = 0;
         for (let i = 0; i < this.deletedObjs.length; i++) {
             this.unregister(this.deletedObjs[i]);
         }
         this.deletedObjs.length = 0;
-        this.dirtyFull.fill(0);
-        this.dirtyPart.fill(0);
     }
 }
 
@@ -249,11 +262,11 @@ export abstract class BaseGameObject {
     }
 
     setDirty() {
-        this.game.objectRegister.dirtyFull[this.__id] = 1;
+        this.game.objectRegister.markDirty(this, true);
     }
 
     setPartDirty() {
-        this.game.objectRegister.dirtyPart[this.__id] = 1;
+        this.game.objectRegister.markDirty(this, false);
     }
 
     checkStairs(objs: GameObject[], rad: number): Structure["stairs"][0] | undefined {
