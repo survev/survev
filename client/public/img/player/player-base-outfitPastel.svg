@@ -5,7 +5,7 @@
    version="1.1"
    id="svg4"
    sodipodi:docname="player-base-outfitPastel.svg"
-   inkscape:version="1.4 (e7c3feb1, 2024-10-09)"
+   inkscape:version="1.4.4 (dcaf3e7, 2026-05-05)"
    xmlns:inkscape="http://www.inkscape.org/namespaces/inkscape"
    xmlns:sodipodi="http://sodipodi.sourceforge.net/DTD/sodipodi-0.dtd"
    xmlns:xlink="http://www.w3.org/1999/xlink"
@@ -47,13 +47,13 @@
     <linearGradient
        inkscape:collect="always"
        xlink:href="#linearGradient821"
-       id="linearGradient825"
-       x1="-62.137344"
-       y1="20.918236"
-       x2="-2.0108132"
-       y2="50.500107"
+       id="linearGradient1"
        gradientUnits="userSpaceOnUse"
-       gradientTransform="matrix(2,0,0,2,-17.049445,-128.51142)" />
+       gradientTransform="matrix(2.078125,0,0,2.078125,138.21302,-6.9909984)"
+       x1="-4.6285534"
+       y1="54.926735"
+       x2="-59.519608"
+       y2="16.491606" />
   </defs>
   <sodipodi:namedview
      pagecolor="#ffffff"
@@ -64,15 +64,15 @@
      guidetolerance="10"
      inkscape:pageopacity="0"
      inkscape:pageshadow="2"
-     inkscape:window-width="1728"
-     inkscape:window-height="1022"
+     inkscape:window-width="1470"
+     inkscape:window-height="895"
      id="namedview6"
      showgrid="false"
-     inkscape:zoom="3.6344172"
-     inkscape:cx="69.887408"
-     inkscape:cy="46.912611"
+     inkscape:zoom="1.2849605"
+     inkscape:cx="72.375766"
+     inkscape:cy="74.321351"
      inkscape:window-x="0"
-     inkscape:window-y="118"
+     inkscape:window-y="33"
      inkscape:window-maximized="0"
      inkscape:current-layer="svg4"
      fit-margin-top="3.5"
@@ -82,13 +82,11 @@
      inkscape:showpageshadow="2"
      inkscape:pagecheckerboard="0"
      inkscape:deskcolor="#d1d1d1" />
-  <ellipse
-     transform="matrix(-0.97938026,-0.20202549,0.2020205,-0.97938129,0,0)"
+  <circle
      stroke-miterlimit="10"
-     id="ellipse2"
-     style="fill:url(#linearGradient825);fill-opacity:1;stroke:none;stroke-width:6.00109148;stroke-miterlimit:10;stroke-opacity:0.769"
-     ry="66.499977"
-     rx="66.500023"
-     cy="-54.414799"
-     cx="-82.698074" />
+     id="ellipse2-6"
+     style="fill:url(#linearGradient1);fill-opacity:1;stroke:none;stroke-width:6.23438;stroke-miterlimit:10;stroke-opacity:0.7"
+     cy="70"
+     cx="70"
+     r="66.5" />
 </svg>

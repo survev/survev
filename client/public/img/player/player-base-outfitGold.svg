@@ -50,13 +50,13 @@
     <linearGradient
        inkscape:collect="always"
        xlink:href="#linearGradient821"
-       id="linearGradient825"
-       x1="-65.558479"
-       y1="34.539879"
-       x2="1.4103205"
-       y2="36.878479"
+       id="linearGradient1"
        gradientUnits="userSpaceOnUse"
-       gradientTransform="matrix(2,0,0,2,-17.049445,-128.51142)"
+       gradientTransform="matrix(2.078125,0,0,2.078125,138.21303,-6.9910192)"
+       x1="0.69857091"
+       y1="42.675224"
+       x2="-64.846718"
+       y2="28.743143"
        spreadMethod="pad" />
   </defs>
   <sodipodi:namedview
@@ -68,16 +68,16 @@
      guidetolerance="10"
      inkscape:pageopacity="0"
      inkscape:pageshadow="2"
-     inkscape:window-width="2560"
-     inkscape:window-height="1377"
+     inkscape:window-width="1470"
+     inkscape:window-height="895"
      id="namedview6"
      showgrid="false"
      inkscape:zoom="2.285989"
-     inkscape:cx="78.959261"
-     inkscape:cy="16.404279"
-     inkscape:window-x="-8"
-     inkscape:window-y="-8"
-     inkscape:window-maximized="1"
+     inkscape:cx="79.615431"
+     inkscape:cy="16.404278"
+     inkscape:window-x="18"
+     inkscape:window-y="33"
+     inkscape:window-maximized="0"
      inkscape:current-layer="svg4"
      fit-margin-top="3.5"
      fit-margin-bottom="3.5"
@@ -86,13 +86,11 @@
      inkscape:showpageshadow="0"
      inkscape:pagecheckerboard="0"
      inkscape:deskcolor="#d1d1d1" />
-  <ellipse
-     transform="matrix(-0.97938026,-0.20202549,0.2020205,-0.97938129,0,0)"
+  <circle
      stroke-miterlimit="10"
-     id="ellipse2"
-     style="fill:url(#linearGradient825);fill-opacity:1;stroke:none;stroke-width:6.00109148;stroke-miterlimit:10;stroke-opacity:0.769"
-     ry="66.499977"
-     rx="66.500023"
-     cy="-54.414799"
-     cx="-82.698074" />
+     id="ellipse2-1"
+     style="fill:url(#linearGradient1);fill-opacity:1;stroke:none;stroke-width:6;stroke-miterlimit:10;stroke-opacity:1"
+     cy="70"
+     cx="70"
+     r="66.5" />
 </svg>
