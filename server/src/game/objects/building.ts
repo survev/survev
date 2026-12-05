@@ -296,15 +296,20 @@ export class Building extends BaseGameObject {
             this.occupied = false;
 
             const livingPlayers = this.game.playerBarn.livingPlayers;
-            const players = livingPlayers.length < 20
-                ? livingPlayers
-                : this.game.grid.intersectCollider(this.emitterBounds);
+            const ebMin = this.emitterBounds.min;
+            const ebMax = this.emitterBounds.max;
 
-            for (let i = 0; i < players.length; i++) {
-                const player = players[i];
-                if (player.__type !== ObjectType.Player) continue;
-                if (player.dead) continue;
+            for (let i = 0; i < livingPlayers.length; i++) {
+                const player = livingPlayers[i];
                 if (!util.sameLayer(player.layer, this.layer)) continue;
+                if (
+                    player.pos.x + player.rad < ebMin.x
+                    || player.pos.x - player.rad > ebMax.x
+                    || player.pos.y + player.rad < ebMin.y
+                    || player.pos.y - player.rad > ebMax.y
+                ) {
+                    continue;
+                }
                 for (let j = 0; j < this.zoomRegions.length; j++) {
                     const region = this.zoomRegions[j];
 
