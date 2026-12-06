@@ -175,7 +175,7 @@ export class Bullet {
     skipCollision!: boolean;
     reflected!: boolean;
     canReflect!: boolean;
-    damagedObjIds!: Set<number>;
+    damagedObjIds = new Set<number>();
 
     constructor(public bulletManager: BulletBarn) {}
 
@@ -206,7 +206,7 @@ export class Bullet {
         this.hasModifier = this.speedMult !== 1 || this.distanceMult !== 1;
         this.onHitFx = bulletDef.onHit ?? params.onHitFx;
         this.canReflect = this.onHitFx !== "explosion_rounds";
-        this.damagedObjIds = new Set();
+        this.damagedObjIds.clear();
 
         this.hasOnHitFx = !!this.onHitFx;
 
@@ -284,18 +284,14 @@ export class Bullet {
             this.pos,
             this.endPos,
         );
-        const colIds: Array<{
-            obj: Obstacle;
-            pos: Vec2;
-            nrm: Vec2;
-            dist: number;
-        }> = [];
+        let minDistSqr = Infinity;
 
         for (let i = 0; i < nearbyObjs.length; i++) {
             const obj = nearbyObjs[i] as Obstacle;
 
             if (
                 obj.__type !== ObjectType.Obstacle
+                || obj.destructible
                 || obj.dead
                 || obj.height < GameConfig.bullet.height
                 || !util.sameLayer(obj.layer, this.layer)
@@ -308,16 +304,9 @@ export class Bullet {
 
             if (res) {
                 const dist = v2.lengthSqr(v2.sub(res.point, this.pos));
-                colIds.push({
-                    obj,
-                    pos: res.point,
-                    nrm: res.normal,
-                    dist,
-                });
+                if (dist < minDistSqr) minDistSqr = dist;
             }
         }
-
-        colIds.sort((a, b) => a.dist - b.dist);
 
         // Clamp end pos to the map boundaries if the bullet
         // has an onHit effect
@@ -340,25 +329,18 @@ export class Bullet {
 
         // Store furthest possible travel distance to
         // an indestructible obstacle for the client.
-        let maxDistance = this.distance;
-        for (let i = 0; i < colIds.length; i++) {
-            const col = colIds[i];
-            const obj = col.obj;
-            if (obj && !obj.destructible) {
-                maxDistance = Math.sqrt(col.dist);
-                break;
-            }
-        }
+        const maxDistance = minDistSqr < Infinity ? Math.sqrt(minDistSqr) : this.distance;
         this.clientEndPos = v2.add(this.startPos, v2.mul(this.dir, maxDistance));
     }
 
     update(dt: number): void {
         const posOld = v2.copy(this.pos);
-        const distLeft = this.distance - v2.length(v2.sub(this.startPos, this.pos));
+        const distLeft = this.distance - this.distanceTraveled;
         const moveDist = math.min(distLeft, dt * this.speed);
         this.distanceTraveled += moveDist;
 
-        v2.set(this.pos, v2.add(this.pos, v2.mul(this.dir, moveDist)));
+        this.pos.x += this.dir.x * moveDist;
+        this.pos.y += this.dir.y * moveDist;
 
         const map = this.bulletManager.game.map;
         if (!coldet.testPointAabb(this.pos, map.bounds.min, map.bounds.max)) {
