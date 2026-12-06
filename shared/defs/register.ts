@@ -11,7 +11,7 @@ class DefinitionRegister<T extends { type: string }> {
      * Map type strings to integers for more efficient serialization.
      */
     private _typeToId: Record<string, number> = {};
-    private _idToType: Record<number, string> = {};
+    private _idToType: string[] = [];
     private nextId = 0;
     private maxId: number;
 
@@ -48,7 +48,7 @@ class DefinitionRegister<T extends { type: string }> {
 
     typeToId(type: string) {
         const id = this._typeToId[type];
-        assert(id !== undefined, `Invalid type ${type}`);
+        if (id === undefined) assert(false, `Invalid type ${type}`);
         return id;
     }
 
@@ -59,7 +59,7 @@ class DefinitionRegister<T extends { type: string }> {
                 "Invalid id given to idToType",
                 id,
                 "max",
-                Object.keys(this._idToType).length,
+                this._idToType.length,
             );
         }
         return type;

@@ -43,8 +43,7 @@ export class BitView {
 
         byteOffset = byteOffset || 0;
         byteLength = byteLength
-            || source.byteLength /* ArrayBuffer */
-            || (source as Buffer).length /* Buffer */;
+            ?? ((source.byteLength || (source as Buffer).length) - byteOffset);
 
         this._view = new Uint8Array(source as ArrayBufferLike, byteOffset, byteLength);
     }

@@ -55,10 +55,9 @@ export class BitStream extends bb.BitStream {
     writeFloat(f: number, min: number, max: number, bits: number) {
         /* STRIP_FROM_PROD_SERVER:START */
         assert(bits > 0 && bits < 31);
-        assert(
-            f >= min && f <= max,
-            `writeFloat: value out of range: ${f}, range: [${min}, ${max}]`,
-        );
+        if (!(f >= min && f <= max)) {
+            assert(false, `writeFloat: value out of range: ${f}, range: [${min}, ${max}]`);
+        }
         /* STRIP_FROM_PROD_SERVER:END */
         const range = (1 << bits) - 1;
         const x = math.clamp(f, min, max);
@@ -125,8 +124,22 @@ export class BitStream extends bb.BitStream {
 
     writeBytes(src: BitStream, offset: number, length: number) {
         assert(this.index % 8 == 0);
-        const data = new Uint8Array(src._view.view.buffer, offset, length);
-        this._view.view.set(data, this.index / 8);
+        const dstOffset = this.index >> 3;
+        const srcView = src._view.view;
+        const dstView = this._view.view;
+        if (
+            offset < 0
+            || length < 0
+            || offset + length > srcView.length
+            || dstOffset + length > dstView.length
+        ) {
+            throw new RangeError("writeBytes: out of bounds");
+        }
+        if (length <= 32) {
+            for (let i = 0; i < length; i++) dstView[dstOffset + i] = srcView[offset + i];
+        } else {
+            dstView.set(srcView.subarray(offset, offset + length), dstOffset);
+        }
         this.index += length * 8;
     }
 
@@ -223,11 +236,11 @@ export class BitStream extends bb.BitStream {
 export class MsgStream {
     stream: BitStream;
     arrayBuf: ArrayBuffer;
+    byteOffset: number;
 
     constructor(buf: ArrayBuffer | Uint8Array) {
-        const arrayBuf = buf instanceof ArrayBuffer
-            ? buf
-            : buf.buffer.slice(buf.byteOffset, buf.byteOffset + buf.byteLength);
+        const isView = ArrayBuffer.isView(buf);
+        const arrayBuf = isView ? buf.buffer : buf;
 
         if (!(arrayBuf instanceof ArrayBuffer)) {
             throw new Error(
@@ -235,11 +248,16 @@ export class MsgStream {
             );
         }
         this.arrayBuf = arrayBuf;
-        this.stream = new BitStream(arrayBuf);
+        this.byteOffset = isView ? buf.byteOffset : 0;
+        this.stream = new BitStream(
+            arrayBuf,
+            this.byteOffset,
+            isView ? buf.byteLength : arrayBuf.byteLength,
+        );
     }
 
     getBuffer() {
-        return new Uint8Array(this.arrayBuf, 0, this.stream.byteIndex);
+        return new Uint8Array(this.arrayBuf, this.byteOffset, this.stream.byteIndex);
     }
 
     getStream() {
