@@ -7,7 +7,6 @@ import { SpectateAction } from "../../../shared/net/spectateMsg.ts";
 import type { Emote, GroupStatus } from "../../../shared/net/updateMsg.ts";
 import type { GameWsDisconnectReason } from "../../../shared/types/api.ts";
 import { coldet } from "../../../shared/utils/coldet.ts";
-import { collider } from "../../../shared/utils/collider.ts";
 import { math } from "../../../shared/utils/math.ts";
 import { util } from "../../../shared/utils/util.ts";
 import { v2 } from "../../../shared/utils/v2.ts";
@@ -21,6 +20,7 @@ import type { ClientSocket } from "./socket.ts";
 
 export class ClientBarn {
     clients: Client[] = [];
+    visibleScratch: GameObject[] = [];
 
     /**
      * All msgs created this tick that will be sent to all players
@@ -492,31 +492,40 @@ export class Client {
             width = height;
             height = tmp;
         }
-        const rect = collider.createAabbExtents(player.pos, v2.create(width, height));
+        const minX = player.pos.x - width;
+        const minY = player.pos.y - height;
+        const maxX = player.pos.x + width;
+        const maxY = player.pos.y + height;
 
-        const newVisibleObjects = game.grid.intersectAABBSet(rect);
+        const scratch = game.clientBarn.visibleScratch;
+        const queryId = game.grid.intersectAabbInto(minX, minY, maxX, maxY, scratch);
         // client crashes if active player is not visible
         // so make sure its always added to visible objects
-        newVisibleObjects.add(player);
+        if (player.__gridQueryId !== queryId) {
+            player.__gridQueryId = queryId;
+            scratch.push(player);
+        }
 
         for (const obj of this.visibleObjects) {
-            if (!newVisibleObjects.has(obj)) {
+            if (obj.__gridQueryId !== queryId) {
                 updateMsg.delObjIds.push(obj.__id);
+                this.visibleObjects.delete(obj);
             }
         }
 
-        for (const obj of newVisibleObjects) {
-            if (
-                !this.visibleObjects.has(obj)
-                || game.objectRegister.dirtyFull[obj.__id]
-            ) {
+        const { dirtyFull, dirtyPart } = game.objectRegister;
+        for (let i = 0; i < scratch.length; i++) {
+            const obj = scratch[i];
+            if (!this.visibleObjects.has(obj)) {
+                this.visibleObjects.add(obj);
                 updateMsg.fullObjects.push(obj);
-            } else if (game.objectRegister.dirtyPart[obj.__id]) {
+            } else if (dirtyFull[obj.__id]) {
+                updateMsg.fullObjects.push(obj);
+            } else if (dirtyPart[obj.__id]) {
                 updateMsg.partObjects.push(obj);
             }
         }
-
-        this.visibleObjects = newVisibleObjects;
+        scratch.length = 0;
 
         updateMsg.activePlayerId = player.__id;
         if (this.startedSpectating) {
@@ -663,7 +672,12 @@ export class Client {
         for (let i = 0; i < planes.length; i++) {
             const plane = planes[i];
             if (
-                coldet.testCircleAabb(plane.pos, plane.rad, rect.min, rect.max)
+                coldet.testCircleAabb(
+                    plane.pos,
+                    plane.rad,
+                    { x: minX, y: minY },
+                    { x: maxX, y: maxY },
+                )
                 && coldet.testPointAabb(
                     plane.pos,
                     this.game.planeBarn.planeBounds.min,

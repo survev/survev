@@ -150,23 +150,26 @@ export class Grid<T extends GameObject = GameObject> {
         return objects;
     }
 
-    intersectAABBSet(aabb: AABB): Set<T> {
-        const min = this._roundToCells(aabb.min);
-        const max = this._roundToCells(aabb.max);
+    intersectAabbInto(minX: number, minY: number, maxX: number, maxY: number, out: T[]): number {
+        out.length = 0;
+        const cMinX = math.clamp(Math.floor(minX / this.cellSize), 0, this.width);
+        const cMinY = math.clamp(Math.floor(minY / this.cellSize), 0, this.height);
+        const cMaxX = math.clamp(Math.floor(maxX / this.cellSize), 0, this.width);
+        const cMaxY = math.clamp(Math.floor(maxY / this.cellSize), 0, this.height);
 
-        const objects = new Set<T>();
-
-        for (let x = min.x; x <= max.x; x++) {
+        const queryId = this.nextQueryId++;
+        for (let x = cMinX; x <= cMaxX; x++) {
             const xRow = this._grid[x];
-            for (let y = min.y; y <= max.y; y++) {
+            for (let y = cMinY; y <= cMaxY; y++) {
                 const cell = xRow[y];
                 for (const object of cell) {
-                    objects.add(object);
+                    if (object.__gridQueryId === queryId) continue;
+                    object.__gridQueryId = queryId;
+                    out.push(object);
                 }
             }
         }
-
-        return objects;
+        return queryId;
     }
 
     intersectPos(pos: Vec2) {
