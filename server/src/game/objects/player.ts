@@ -1964,8 +1964,6 @@ export class Player extends BaseGameObject {
         }
         v2.set(this.moveVel, v2.mul(movement, this.speed));
 
-        const speedToAdd = (this.speed / steps) * dt;
-
         const circle = collider.createCircle(
             this.pos,
             GameConfig.player.maxVisualRadius * this.scale + this.speed * dt,
@@ -1973,19 +1971,34 @@ export class Player extends BaseGameObject {
 
         const objs = this.game.grid.intersectCollider(circle);
 
-        for (let i = 0; i < steps; i++) {
-            v2.set(this.pos, v2.add(this.pos, v2.mul(movement, speedToAdd)));
-
-            for (let j = 0; j < objs.length && !this.debug.noClip; j++) {
+        const collidableObstacles: Obstacle[] = [];
+        let anyNear = false;
+        if (!this.debug.noClip) {
+            const reachCircle = collider.createCircle(this.pos, this.rad + this.speed * dt + 0.001);
+            for (let j = 0; j < objs.length; j++) {
                 const obj = objs[j];
                 if (obj.__type !== ObjectType.Obstacle) continue;
                 if (!obj.collidable) continue;
                 if (obj.dead) continue;
                 if (!util.sameLayer(obj.layer, this.layer)) continue;
                 if (obj.isTree && hasTreeClimbing) continue;
+                collidableObstacles.push(obj);
+                if (!anyNear && coldet.test(obj.collider, reachCircle)) anyNear = true;
+            }
+        }
 
+        if (!anyNear) {
+            steps = 1;
+            collidableObstacles.length = 0;
+        }
+        const speedToAdd = (this.speed / steps) * dt;
+
+        for (let i = 0; i < steps; i++) {
+            v2.set(this.pos, v2.add(this.pos, v2.mul(movement, speedToAdd)));
+
+            for (let j = 0; j < collidableObstacles.length; j++) {
                 const collision = collider.intersectCircle(
-                    obj.collider,
+                    collidableObstacles[j].collider,
                     this.pos,
                     this.rad,
                 );
