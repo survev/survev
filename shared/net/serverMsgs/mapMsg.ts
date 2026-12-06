@@ -1,8 +1,9 @@
-import type { MapDef, MapDefKey } from "../defs/mapDefs.ts";
-import type { Collider } from "../utils/coldet.ts";
-import type { MapRiverData } from "../utils/terrainGen.ts";
-import type { Vec2 } from "../utils/v2.ts";
-import { type AbstractMsg, type BitStream, Constants } from "./net.ts";
+import type { MapDef, MapDefKey } from "../../defs/mapDefs.ts";
+import type { Collider } from "../../utils/coldet.ts";
+import type { MapRiverData } from "../../utils/terrainGen.ts";
+import type { Vec2 } from "../../utils/v2.ts";
+import { type AbstractServerMsg, Constants, ServerMsgType } from "../constants.ts";
+import type { BitStream } from "../stream.ts";
 
 function serializeMapRiver(s: BitStream, data: MapRiverData) {
     s.writeUint8(data.width);
@@ -71,28 +72,9 @@ interface MapObj {
     ori: number;
 }
 
-function serializeMapObj(s: BitStream, obj: MapObj) {
-    s.writeMapPos(obj.pos);
-    s.writeFloat(obj.scale, Constants.MapObjectMinScale, Constants.MapObjectMaxScale, 8);
-    s.writeMapType(obj.type);
-    s.writeBits(obj.ori, 2);
+export class MapMsg implements AbstractServerMsg {
+    readonly type = ServerMsgType.Map;
 
-    s.writeAlignToNextByte();
-}
-
-function deserializeMapObj(s: BitStream): MapObj {
-    const obj: MapObj = {
-        pos: s.readMapPos(),
-        scale: s.readFloat(Constants.MapObjectMinScale, Constants.MapObjectMaxScale, 8),
-        type: s.readMapType(),
-        ori: s.readBits(2),
-    };
-
-    s.readAlignToNextByte();
-    return obj;
-}
-
-export class MapMsg implements AbstractMsg {
     mapName = "" as MapDefKey;
     seed = 0;
     width = 0;
@@ -121,9 +103,24 @@ export class MapMsg implements AbstractMsg {
             serializeMapPlace(s, place);
         });
 
-        s.writeArray(this.objects, 16, (obj) => {
-            serializeMapObj(s, obj);
+        const byType: Record<string, MapObj[]> = {};
+
+        for (const obj of this.objects) {
+            byType[obj.type] ||= [];
+            byType[obj.type].push(obj);
+        }
+        const types = Object.keys(byType);
+        s.writeArray(types, 8, (type) => {
+            s.writeMapType(type);
+            const objs = byType[type];
+
+            s.writeArray(objs, 12, (obj) => {
+                s.writeMapPos(obj.pos);
+                s.writeFloat(obj.scale, Constants.MapObjectMinScale, Constants.MapObjectMaxScale, 8);
+                s.writeBits(obj.ori, 2);
+            });
         });
+        s.writeAlignToNextByte();
 
         s.writeArray(this.groundPatches, 8, (obj) => {
             serializeMapGroundPatch(s, obj);
@@ -147,9 +144,20 @@ export class MapMsg implements AbstractMsg {
             return deserializeMapPlaces(s);
         });
 
-        this.objects = s.readArray(16, () => {
-            return deserializeMapObj(s);
+        s.readArray(8, () => {
+            const type = s.readMapType();
+
+            const objs = s.readArray(12, () => {
+                return {
+                    type,
+                    pos: s.readMapPos(),
+                    scale: s.readFloat(Constants.MapObjectMinScale, Constants.MapObjectMaxScale, 8),
+                    ori: s.readBits(2),
+                };
+            });
+            this.objects.push(...objs);
         });
+        s.readAlignToNextByte();
 
         this.groundPatches = s.readArray(8, () => {
             return deserializeMapGroundPatch(s);

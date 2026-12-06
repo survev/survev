@@ -1,12 +1,42 @@
-import { GameConfig, type Plane as PlaneType } from "../gameConfig.ts";
-import { v2, type Vec2 } from "./../utils/v2.ts";
-import { type AbstractMsg, BitSizes, type BitStream, Constants } from "./net.ts";
+import { GameConfig, Plane as PlaneType } from "../../gameConfig.ts";
+import { v2, type Vec2 } from "../../utils/v2.ts";
+import { type AbstractServerMsg, BitSizes, Constants, ServerMsgType } from "../constants.ts";
 import {
     ObjectSerializeFns,
     type ObjectsFullData,
     type ObjectsPartialData,
     type ObjectType,
-} from "./objectSerializeFns.ts";
+} from "../objectSerializeFns.ts";
+import type { BitStream } from "../stream.ts";
+
+export interface LocalData {
+    health: number;
+    zoom: number;
+    boost: number;
+    action: {
+        time: number;
+        duration: number;
+        targetId: number;
+    };
+    scope: string;
+    curWeapIdx: number;
+    inventory: Record<string, number>;
+    weapons: Array<{
+        type: string;
+        ammo: number;
+    }>;
+    spectatorCount: number;
+}
+
+export interface LocalDataWithDirty extends LocalData {
+    healthDirty: boolean;
+    boostDirty: boolean;
+    zoomDirty: boolean;
+    actionDirty: boolean;
+    inventoryDirty: boolean;
+    weapsDirty: boolean;
+    spectatorCountDirty: boolean;
+}
 
 function serializeActivePlayer(s: BitStream, data: LocalDataWithDirty) {
     s.writeBoolean(data.healthDirty);
@@ -67,10 +97,11 @@ function deserializeActivePlayer(s: BitStream, data: LocalDataWithDirty) {
     }
     data.actionDirty = s.readBoolean();
     if (data.actionDirty) {
-        data.action = {} as Action;
-        data.action.time = s.readFloat(0, Constants.ActionMaxDuration, 8);
-        data.action.duration = s.readFloat(0, Constants.ActionMaxDuration, 8);
-        data.action.targetId = s.readUint16();
+        data.action = {
+            time: s.readFloat(0, Constants.ActionMaxDuration, 8),
+            duration: s.readFloat(0, Constants.ActionMaxDuration, 8),
+            targetId: s.readUint16(),
+        };
     }
     data.inventoryDirty = s.readBoolean();
     if (data.inventoryDirty) {
@@ -102,6 +133,15 @@ function deserializeActivePlayer(s: BitStream, data: LocalDataWithDirty) {
         data.spectatorCount = s.readUint8();
     }
     s.readAlignToNextByte();
+}
+
+export interface PlayerStatus {
+    hasData: boolean;
+    pos: Vec2;
+    visible: boolean;
+    dead: boolean;
+    downed: boolean;
+    role: string;
 }
 
 function serializePlayerStatus(s: BitStream, players: PlayerStatus[]) {
@@ -146,6 +186,11 @@ function deserializePlayerStatus(s: BitStream): PlayerStatus[] {
     s.readAlignToNextByte();
 
     return players;
+}
+
+export interface GroupStatus {
+    health: number;
+    disconnected: boolean;
 }
 
 function serializeGroupStatus(s: BitStream, players: GroupStatus[]) {
@@ -226,43 +271,156 @@ function deserializeGasData(s: BitStream, data: GasData) {
     data.radNew = s.readFloat(0, 2048, 16);
 }
 
-export const UpdateExtFlags = {
-    DeletedObjects: 1 << 0,
-    FullObjects: 1 << 1,
-    ActivePlayerId: 1 << 2,
-    Gas: 1 << 3,
-    GasCircle: 1 << 4,
-    PlayerInfos: 1 << 5,
-    DeletePlayerIds: 1 << 6,
-    PlayerStatus: 1 << 7,
-    GroupStatus: 1 << 8,
-    Bullets: 1 << 9,
-    Explosions: 1 << 10,
-    Emotes: 1 << 11,
-    Planes: 1 << 12,
-    AirstrikeZones: 1 << 13,
-    MapIndicators: 1 << 14,
-    KillLeader: 1 << 15,
-};
+export interface Bullet {
+    playerId: number;
+    startPos: Vec2;
+    pos: Vec2;
+    dir: Vec2;
+    bulletType: string;
+    layer: number;
+    varianceT: number;
+    distAdjIdx: number;
+    clipDistance: boolean;
+    distance: number;
+    shotFx: boolean;
+    shotSourceType: string;
+    shotOffhand: boolean;
+    lastShot: boolean;
+    reflectCount: number;
+    reflectObjId: number;
+    hasSpecialFx: boolean;
+    shotAlt: boolean;
+    splinter: boolean;
+    trailSaturated: boolean;
+    apRounds: boolean;
+    highVelocity: boolean;
+    combatStims: boolean;
+    trailSmall: boolean;
+    trailThick: boolean;
+    speedMult: number;
+    distanceMult: number;
+    hasModifier: boolean;
+}
 
-export class UpdateMsg implements AbstractMsg {
+function serializeBullet(s: BitStream, bullet: Bullet) {
+    s.writeUint16(bullet.playerId);
+    s.writeMapPos(bullet.startPos);
+    s.writeUnitVec(bullet.dir, 8);
+    s.writeGameType(bullet.bulletType);
+    s.writeBits(bullet.layer, 2);
+    s.writeFloat(bullet.varianceT, 0, 1, 4);
+    s.writeBits(bullet.distAdjIdx, 4);
+    s.writeBoolean(bullet.clipDistance);
+    if (bullet.clipDistance) {
+        s.writeFloat(bullet.distance, 0, Constants.MaxPosition, 16);
+    }
+    s.writeBoolean(bullet.shotFx);
+    if (bullet.shotFx) {
+        s.writeGameType(bullet.shotSourceType);
+        s.writeBoolean(bullet.shotOffhand);
+        s.writeBoolean(bullet.lastShot);
+    }
+    s.writeBoolean(bullet.reflectCount > 0);
+    if (bullet.reflectCount > 0) {
+        s.writeBits(bullet.reflectCount, 2);
+        s.writeUint16(bullet.reflectObjId);
+    }
+    s.writeBoolean(bullet.hasModifier);
+    if (bullet.hasModifier) {
+        s.writeFloat(bullet.speedMult, 0.5, 2, 8);
+        s.writeFloat(bullet.distanceMult, 0.5, 2, 8);
+    }
+    s.writeBoolean(bullet.hasSpecialFx);
+
+    if (bullet.hasSpecialFx) {
+        s.writeBoolean(bullet.shotAlt);
+        s.writeBoolean(bullet.splinter);
+        s.writeBoolean(bullet.trailSaturated);
+        s.writeBoolean(bullet.apRounds);
+        s.writeBoolean(bullet.highVelocity);
+        s.writeBoolean(bullet.combatStims);
+        s.writeBoolean(bullet.trailSmall);
+        s.writeBoolean(bullet.trailThick);
+    }
+}
+
+function deserializeBullet(s: BitStream, bullet: Bullet) {
+    bullet.playerId = s.readUint16();
+    bullet.pos = s.readMapPos();
+    bullet.dir = s.readUnitVec(8);
+    bullet.bulletType = s.readGameType();
+    bullet.layer = s.readBits(2);
+    bullet.varianceT = s.readFloat(0, 1, 4);
+    bullet.distAdjIdx = s.readBits(4);
+    bullet.clipDistance = s.readBoolean();
+    if (bullet.clipDistance) {
+        bullet.distance = s.readFloat(0, Constants.MaxPosition, 16);
+    }
+    bullet.shotFx = s.readBoolean();
+    if (bullet.shotFx) {
+        bullet.shotSourceType = s.readGameType();
+        bullet.shotOffhand = s.readBoolean();
+        bullet.lastShot = s.readBoolean();
+    }
+    bullet.reflectCount = 0;
+    bullet.reflectObjId = 0;
+    if (s.readBoolean()) {
+        bullet.reflectCount = s.readBits(2);
+        bullet.reflectObjId = s.readUint16();
+    }
+    bullet.speedMult = 1;
+    bullet.distanceMult = 1;
+    bullet.hasModifier = s.readBoolean();
+    if (bullet.hasModifier) {
+        bullet.speedMult = s.readFloat(0.5, 2, 8);
+        bullet.distanceMult = s.readFloat(0.5, 2, 8);
+    }
+
+    bullet.hasSpecialFx = s.readBoolean();
+    if (bullet.hasSpecialFx) {
+        bullet.shotAlt = s.readBoolean();
+        bullet.splinter = s.readBoolean();
+        bullet.trailSaturated = s.readBoolean();
+        bullet.apRounds = s.readBoolean();
+        bullet.highVelocity = s.readBoolean();
+        bullet.combatStims = s.readBoolean();
+        bullet.trailSmall = s.readBoolean();
+        bullet.trailThick = s.readBoolean();
+    }
+}
+
+enum UpdateExtFlags {
+    DeletedObjects = 1 << 0,
+    DirtyObjects = 1 << 1,
+    ActivePlayerId = 1 << 2,
+    Gas = 1 << 3,
+    GasCircle = 1 << 4,
+    PlayerInfos = 1 << 5,
+    DeletePlayerIds = 1 << 6,
+    PlayerStatus = 1 << 7,
+    GroupStatus = 1 << 8,
+    Bullets = 1 << 9,
+    Explosions = 1 << 10,
+    Emotes = 1 << 11,
+    Planes = 1 << 12,
+    AirstrikeZones = 1 << 13,
+    MapIndicators = 1 << 14,
+    KillLeader = 1 << 15,
+}
+
+export class UpdateMsg implements AbstractServerMsg {
+    readonly type = ServerMsgType.Update;
+
     delObjIds: number[] = [];
-    fullObjects: Array<
+    dirtyObjs: Array<
         & ObjectsFullData[ObjectType]
         & ObjectsPartialData[ObjectType]
         & {
             __id: number;
             __type: ObjectType;
+            fullDirty: boolean;
             partialStream: BitStream;
             fullStream: BitStream;
-        }
-    > = [];
-
-    partObjects: Array<
-        ObjectsPartialData[ObjectType] & {
-            __id: number;
-            __type: ObjectType;
-            partialStream: BitStream;
         }
     > = [];
 
@@ -310,18 +468,18 @@ export class UpdateMsg implements AbstractMsg {
             flags |= UpdateExtFlags.DeletedObjects;
         }
 
-        if (this.fullObjects.length) {
-            s.writeArray(this.fullObjects, 16, (obj) => {
+        if (this.dirtyObjs.length) {
+            s.writeArray(this.dirtyObjs, 16, (obj) => {
+                s.writeBoolean(obj.fullDirty);
+                s.writeBits(obj.__type, 7);
                 s.writeBytes(obj.partialStream, 0, obj.partialStream.byteIndex);
-                s.writeBytes(obj.fullStream, 0, obj.fullStream.byteIndex);
+                if (obj.fullDirty) {
+                    s.writeBytes(obj.fullStream, 0, obj.fullStream.byteIndex);
+                }
             });
 
-            flags |= UpdateExtFlags.FullObjects;
+            flags |= UpdateExtFlags.DirtyObjects;
         }
-
-        s.writeArray(this.partObjects, 16, (obj) => {
-            s.writeBytes(obj.partialStream, 0, obj.partialStream.byteIndex);
-        });
 
         if (this.activePlayerIdDirty) {
             s.writeUint16(this.activePlayerId);
@@ -368,45 +526,7 @@ export class UpdateMsg implements AbstractMsg {
 
         if (this.bullets.length) {
             s.writeArray(this.bullets, 8, (bullet) => {
-                s.writeUint16(bullet.playerId);
-                s.writeMapPos(bullet.startPos);
-                s.writeUnitVec(bullet.dir, 8);
-                s.writeGameType(bullet.bulletType);
-                s.writeBits(bullet.layer, 2);
-                s.writeFloat(bullet.varianceT, 0, 1, 4);
-                s.writeBits(bullet.distAdjIdx, 4);
-                s.writeBoolean(bullet.clipDistance);
-                if (bullet.clipDistance) {
-                    s.writeFloat(bullet.distance, 0, Constants.MaxPosition, 16);
-                }
-                s.writeBoolean(bullet.shotFx);
-                if (bullet.shotFx) {
-                    s.writeGameType(bullet.shotSourceType);
-                    s.writeBoolean(bullet.shotOffhand);
-                    s.writeBoolean(bullet.lastShot);
-                }
-                s.writeBoolean(bullet.reflectCount > 0);
-                if (bullet.reflectCount > 0) {
-                    s.writeBits(bullet.reflectCount, 2);
-                    s.writeUint16(bullet.reflectObjId);
-                }
-                s.writeBoolean(bullet.hasModifier);
-                if (bullet.hasModifier) {
-                    s.writeFloat(bullet.speedMult, 0.5, 2, 8);
-                    s.writeFloat(bullet.distanceMult, 0.5, 2, 8);
-                }
-                s.writeBoolean(bullet.hasSpecialFx);
-
-                if (bullet.hasSpecialFx) {
-                    s.writeBoolean(bullet.shotAlt);
-                    s.writeBoolean(bullet.splinter);
-                    s.writeBoolean(bullet.trailSaturated);
-                    s.writeBoolean(bullet.apRounds);
-                    s.writeBoolean(bullet.highVelocity);
-                    s.writeBoolean(bullet.combatStims);
-                    s.writeBoolean(bullet.trailSmall);
-                    s.writeBoolean(bullet.trailThick);
-                }
+                serializeBullet(s, bullet);
             });
 
             s.writeAlignToNextByte();
@@ -497,11 +617,7 @@ export class UpdateMsg implements AbstractMsg {
         /* STRIP_FROM_PROD_CLIENT:END */
     }
 
-    // @ts-expect-error deserialize only accept one argument for now
-    deserialize(
-        s: BitStream,
-        objectCreator: { m_getTypeById: (id: number, s: BitStream) => ObjectType },
-    ) {
+    deserialize(s: BitStream) {
         const flags = s.readUint16();
 
         if ((flags & UpdateExtFlags.DeletedObjects) != 0) {
@@ -510,34 +626,24 @@ export class UpdateMsg implements AbstractMsg {
             });
         }
 
-        if ((flags & UpdateExtFlags.FullObjects) != 0) {
-            this.fullObjects = s.readArray(16, () => {
-                const data = {} as this["fullObjects"][0];
-                data.__type = s.readUint8();
+        if ((flags & UpdateExtFlags.DirtyObjects) != 0) {
+            this.dirtyObjs = s.readArray(16, () => {
+                const data = {} as this["dirtyObjs"][0];
+                data.fullDirty = s.readBoolean();
+                data.__type = s.readBits(7);
                 data.__id = s.readUint16();
 
                 ObjectSerializeFns[data.__type].deserializePart(s, data as any);
                 s.readAlignToNextByte();
 
-                ObjectSerializeFns[data.__type].deserializeFull(s, data as any);
-                s.readAlignToNextByte();
+                if (data.fullDirty) {
+                    ObjectSerializeFns[data.__type].deserializeFull(s, data as any);
+                    s.readAlignToNextByte();
+                }
 
                 return data;
             });
         }
-
-        this.partObjects = s.readArray(16, () => {
-            const data = {} as this["partObjects"][0];
-            data.__type = s.readUint8();
-            data.__id = s.readUint16();
-
-            // temporary disabled because of issues
-            // data.__type = objectCreator.m_getTypeById(data.__id, s);
-            ObjectSerializeFns[data.__type].deserializePart(s, data as any);
-
-            s.readAlignToNextByte();
-            return data;
-        });
 
         if ((flags & UpdateExtFlags.ActivePlayerId) != 0) {
             this.activePlayerId = s.readUint16();
@@ -587,50 +693,7 @@ export class UpdateMsg implements AbstractMsg {
         if ((flags & UpdateExtFlags.Bullets) != 0) {
             this.bullets = s.readArray(8, () => {
                 const bullet = {} as Bullet;
-
-                bullet.playerId = s.readUint16();
-                bullet.pos = s.readMapPos();
-                bullet.dir = s.readUnitVec(8);
-                bullet.bulletType = s.readGameType();
-                bullet.layer = s.readBits(2);
-                bullet.varianceT = s.readFloat(0, 1, 4);
-                bullet.distAdjIdx = s.readBits(4);
-                bullet.clipDistance = s.readBoolean();
-                if (bullet.clipDistance) {
-                    bullet.distance = s.readFloat(0, Constants.MaxPosition, 16);
-                }
-                bullet.shotFx = s.readBoolean();
-                if (bullet.shotFx) {
-                    bullet.shotSourceType = s.readGameType();
-                    bullet.shotOffhand = s.readBoolean();
-                    bullet.lastShot = s.readBoolean();
-                }
-                bullet.reflectCount = 0;
-                bullet.reflectObjId = 0;
-                if (s.readBoolean()) {
-                    bullet.reflectCount = s.readBits(2);
-                    bullet.reflectObjId = s.readUint16();
-                }
-                bullet.speedMult = 1;
-                bullet.distanceMult = 1;
-                bullet.hasModifier = s.readBoolean();
-                if (bullet.hasModifier) {
-                    bullet.speedMult = s.readFloat(0.5, 2, 8);
-                    bullet.distanceMult = s.readFloat(0.5, 2, 8);
-                }
-
-                bullet.hasSpecialFx = s.readBoolean();
-                if (bullet.hasSpecialFx) {
-                    bullet.shotAlt = s.readBoolean();
-                    bullet.splinter = s.readBoolean();
-                    bullet.trailSaturated = s.readBoolean();
-                    bullet.apRounds = s.readBoolean();
-                    bullet.highVelocity = s.readBoolean();
-                    bullet.combatStims = s.readBoolean();
-                    bullet.trailSmall = s.readBoolean();
-                    bullet.trailThick = s.readBoolean();
-                }
-
+                deserializeBullet(s, bullet);
                 return bullet;
             });
 
@@ -730,37 +793,6 @@ export function getPlayerStatusUpdateRate(factionMode: boolean) {
     return 0.25;
 }
 
-export interface Bullet {
-    playerId: number;
-    startPos: Vec2;
-    pos: Vec2;
-    dir: Vec2;
-    bulletType: string;
-    layer: number;
-    varianceT: number;
-    distAdjIdx: number;
-    clipDistance: boolean;
-    distance: number;
-    shotFx: boolean;
-    shotSourceType: string;
-    shotOffhand: boolean;
-    lastShot: boolean;
-    reflectCount: number;
-    reflectObjId: number;
-    hasSpecialFx: boolean;
-    shotAlt: boolean;
-    splinter: boolean;
-    trailSaturated: boolean;
-    apRounds: boolean;
-    highVelocity: boolean;
-    combatStims: boolean;
-    trailSmall: boolean;
-    trailThick: boolean;
-    speedMult: number;
-    distanceMult: number;
-    hasModifier: boolean;
-}
-
 export interface Explosion {
     pos: Vec2;
     type: string;
@@ -795,60 +827,4 @@ export interface MapIndicator {
     equipped: boolean;
     type: string;
     pos: Vec2;
-}
-
-export interface Action {
-    type: Action;
-    seq: number;
-    seqOld: number;
-    item: string;
-    skin: string;
-    targetId: number;
-    time: number;
-    duration: number;
-    throttleCount: number;
-    throttleTicker: number;
-}
-
-export interface LocalData {
-    health: number;
-    zoom: number;
-    boost: number;
-    action: {
-        time: number;
-        duration: number;
-        targetId: number;
-    };
-    scope: string;
-    curWeapIdx: number;
-    inventory: Record<string, number>;
-    weapons: Array<{
-        type: string;
-        ammo: number;
-    }>;
-    spectatorCount: number;
-}
-
-export interface LocalDataWithDirty extends LocalData {
-    healthDirty: boolean;
-    boostDirty: boolean;
-    zoomDirty: boolean;
-    actionDirty: boolean;
-    inventoryDirty: boolean;
-    weapsDirty: boolean;
-    spectatorCountDirty: boolean;
-}
-
-export interface PlayerStatus {
-    hasData: boolean;
-    pos: Vec2;
-    visible: boolean;
-    dead: boolean;
-    downed: boolean;
-    role: string;
-}
-
-export interface GroupStatus {
-    health: number;
-    disconnected: boolean;
 }
