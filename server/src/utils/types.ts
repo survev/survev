@@ -24,6 +24,12 @@ export const zSetClientThemeBody = z.object({
     theme: z.string(),
 });
 
+export const zSetForceLoginBody = z.object({
+    region: z.string(),
+    modeIndex: z.number().int().min(0).max(2),
+    enabled: z.boolean(),
+});
+
 export interface SaveGameBody {
     matchData: (MatchDataTable & { ip: string; findGameIp: string })[];
 }

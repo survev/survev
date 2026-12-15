@@ -15,9 +15,21 @@ function createLoginOptions(
     linkAccount: boolean | undefined,
     account: Account,
     localization: Localization,
+    forceLogin = false,
 ) {
     const contentsElem = parentElem.find(".login-options-content");
     contentsElem.empty();
+    if (forceLogin) {
+        contentsElem.append(
+            $("<div/>", {
+                class: "account-login-desc",
+            }).append(
+                $("<p/>", {
+                    html: localization.translate("index-login-required"),
+                }),
+            ),
+        );
+    }
     if (linkAccount) {
         contentsElem.append(
             $("<div/>", {
@@ -408,6 +420,14 @@ export class ProfileUi {
             ? this.loginOptionsModalMobile
             : this.loginOptionsModal;
         createLoginOptions(modal!.selector, opts.link, this.account, this.localization);
+        modal!.show();
+    }
+
+    showLoginOptions(forceLogin = false) {
+        const modal = device.mobile
+            ? this.loginOptionsModalMobile
+            : this.loginOptionsModal;
+        createLoginOptions(modal!.selector, false, this.account, this.localization, forceLogin);
         modal!.show();
     }
 

@@ -853,6 +853,7 @@ export class Application {
             rate_limited: this.localization.translate("index-rate-limited"),
             server_crashed: this.localization.translate("index-server-crashed"),
             server_restart: this.localization.translate("index-server-restart"),
+            login_required: this.localization.translate("index-login-required"),
         };
         return errMap[err] || errMap[fallback]!;
     }
@@ -870,6 +871,15 @@ export class Application {
         }
         if (err == "behind_proxy" || err == "banned") {
             this.showErrorModal(err);
+        }
+        if (err === "login_required") {
+            this.profileUi.showLoginOptions(true);
+            this.waitOnAccount(() => {
+                if (this.quickPlayPendingModeIdx !== -1) {
+                    this.tryQuickStartGame(this.quickPlayPendingModeIdx);
+                }
+            });
+            return;
         }
 
         this.errorMessage = this.getErrorString(err, "full");

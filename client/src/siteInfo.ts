@@ -62,6 +62,9 @@ export class SiteInfo {
     updatePageFromInfo() {
         if (this.loaded) {
             const getGameModeStyles = this.getGameModeStyles();
+            const currentRegion = this.config.get("region") || "na";
+            const forceLogin = this.info.forceLogin || {};
+            const regionForceLogin = forceLogin[currentRegion] || {};
             for (let i = 0; i < getGameModeStyles.length; i++) {
                 const style = getGameModeStyles[i];
                 const selector = `index-play-${style.buttonText}`;
@@ -92,7 +95,25 @@ export class SiteInfo {
                     }
                 }
 
-                btn.toggle(style.enabled);
+                const requiresLogin = regionForceLogin[i] === true;
+                const isEnabled = style.enabled && !requiresLogin;
+                btn.toggle(isEnabled);
+                if (requiresLogin) {
+                    btn.addClass("btn-disabled");
+                    btn.attr("title", this.localization.translate("index-login-required"));
+                    btn.off("click").on("click", (e) => {
+                        e.preventDefault();
+                        e.stopPropagation();
+                        const app = (window as any).App;
+                        if (app?.profileUi) {
+                            app.profileUi.showLoginOptions(true);
+                        }
+                    });
+                } else {
+                    btn.removeClass("btn-disabled");
+                    btn.removeAttr("title");
+                    btn.off("click");
+                }
             }
             const supportsTeam = this.info.modes.some((s) => s.enabled && s.teamMode > 1);
             $("#btn-join-team, #btn-create-team").toggle(supportsTeam);
