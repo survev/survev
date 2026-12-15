@@ -16,6 +16,11 @@
 </div>
 <br />
 
+## Arena mode (1v1 · 2v2 · 3v3, peer to peer)
+
+Round based matches on small maps, hosted on the browser of the player who creates the room
+and connected with WebRTC. See [ARENA.md](ARENA.md).
+
 ## Development
 Start the client dev server using `pnpm dev:client` and API / game servers with `pnpm dev:server`,  
 or traverse into client and server directories individually to run `pnpm dev` in each.

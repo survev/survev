@@ -143,6 +143,18 @@ export class Game {
     }
 
     tryJoinGame(url: string, joinToken: string, onConnectFail: () => void) {
+        this.tryJoinGameWithConnection(() => new WebsocketConnection(url), joinToken, onConnectFail);
+    }
+
+    /**
+     * Joins a game using any connection implementation
+     * websockets for dedicated servers, RTC data channels for P2P arena games
+     */
+    tryJoinGameWithConnection(
+        createConnection: () => Connection,
+        joinToken: string,
+        onConnectFail: () => void,
+    ) {
         if (this.connecting || this.connected || this.initialized) return;
 
         if (this.m_connection) {
@@ -153,7 +165,7 @@ export class Game {
         this.connecting = true;
         this.connected = false;
         try {
-            this.m_connection = new WebsocketConnection(url);
+            this.m_connection = createConnection();
             this.m_connection.onError = () => {
                 this.m_connection?.close();
             };

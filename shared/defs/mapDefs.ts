@@ -1,8 +1,9 @@
-import { type GameConfig, type MapId } from "../gameConfig.ts";
+import { type GameConfig, type GasMode, type MapId } from "../gameConfig.ts";
 import type { DeepPartial } from "../utils/util.ts";
 import type { Vec2 } from "../utils/v2.ts";
 import type { RoleDef } from "./gameObjects/roleDefs.ts";
 import type { SurfaceType } from "./mapObjectsTyping.ts";
+import { Arena } from "./maps/arenaDefs.ts";
 import { Main } from "./maps/baseDefs.ts";
 import { Beach } from "./maps/beachDefs.ts";
 import { Birthday } from "./maps/birthdayDefs.ts";
@@ -59,6 +60,7 @@ const _MapDefs = {
     turkey: Turkey,
     birthday: Birthday,
     beach: Beach,
+    arena: Arena,
 
     /* STRIP_FROM_PROD_CLIENT:START */
     test_normal: testNormal,
@@ -173,6 +175,16 @@ export interface MapDef {
                 wait: number;
             }>;
         };
+        /**
+         * Overrides the default battle royale gas stages (used by the arena mode)
+         * rad is relative to the map size
+         */
+        gasStages?: Array<{
+            mode: GasMode;
+            duration: number;
+            rad: number;
+            damage: number;
+        }>;
         bagSizes: Partial<typeof GameConfig["bagSizes"]>;
         bleedDamage: number;
         bleedDamageMult: number;

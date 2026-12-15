@@ -5,6 +5,7 @@ import pkgJson from "../package.json" with { type: "json" };
 import { GIT_VERSION } from "../server/src/utils/gitRevision.ts";
 import { stripBlockPlugin } from "../shared/utils/stripBlockPlugin.ts";
 import { atlasBuilderPlugin } from "./atlas-builder/vitePlugin.ts";
+import { arenaHostPlugin } from "./vite-plugins/arenaHostPlugin.ts";
 import { codefendPlugin } from "./vite-plugins/codefendPlugin.ts";
 import { ejsPlugin } from "./vite-plugins/ejsPlugin.ts";
 import { svgoPlugin } from "./vite-plugins/svgoPlugin.ts";
@@ -30,6 +31,7 @@ export default defineConfig(({ mode }) => {
     process.env.VITE_SPELLSYNC_PUBLIC_TOKEN = Config.secrets.SPELLSYNC_PUBLIC_TOKEN;
 
     const plugins: PluginOption[] = [
+        arenaHostPlugin(),
         ejsPlugin(),
         ...atlasBuilderPlugin(mode === "production"),
         svgoPlugin(),
@@ -64,6 +66,12 @@ export default defineConfig(({ mode }) => {
                 secure: false,
             },
             "/team_v2": {
+                target: `http://${Config.apiServer.host}:${Config.apiServer.port}`,
+                changeOrigin: true,
+                secure: false,
+                ws: true,
+            },
+            "/arena_signal": {
                 target: `http://${Config.apiServer.host}:${Config.apiServer.port}`,
                 changeOrigin: true,
                 secure: false,
@@ -109,6 +117,8 @@ export default defineConfig(({ mode }) => {
                 "@/sdk.ts": viteEnv?.VITE_ENABLE_SURVEV_ADS === "true"
                     ? "./sdk-manager.prod"
                     : "./sdk-manager",
+                // used by the server game code that runs on the P2P arena host worker
+                "node:util": resolve(import.meta.dirname, "src/arena/host/nodeUtilShim.ts"),
             },
         },
         define: {
@@ -132,6 +142,10 @@ export default defineConfig(({ mode }) => {
             TURNSTILE_SITE_KEY: JSON.stringify(Config.secrets.TURNSTILE_SITE_KEY),
         },
         plugins,
+        worker: {
+            format: "es",
+            plugins: () => [arenaHostPlugin()],
+        },
         json: {
             stringify: true,
         },

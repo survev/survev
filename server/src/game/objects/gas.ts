@@ -318,7 +318,8 @@ export class Gas {
     }
 
     private _getStageData() {
-        return GasStages[this.stage];
+        const stages = this.game.map.mapDef.gameConfig.gasStages ?? GasStages;
+        return stages[this.stage];
     }
 
     isInGas(pos: Vec2) {

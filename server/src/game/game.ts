@@ -19,7 +19,7 @@ import { Gas } from "./objects/gas.ts";
 import { LootBarn } from "./objects/loot.ts";
 import { MapIndicatorBarn } from "./objects/mapIndicator.ts";
 import { PlaneBarn } from "./objects/plane.ts";
-import { PlayerBarn } from "./objects/player.ts";
+import { type Player, PlayerBarn } from "./objects/player.ts";
 import { ProjectileBarn } from "./objects/projectile.ts";
 import { SmokeBarn } from "./objects/smoke.ts";
 import { Profiler } from "./profiler.ts";
@@ -34,6 +34,8 @@ export interface JoinTokenData {
         playerCount: number;
         groupHashToJoin: string;
     };
+    /** Slot index of the player on a P2P arena match, unused on normal games */
+    arenaSlot?: number;
 }
 
 export interface SpectateTokenData {
@@ -422,6 +424,11 @@ export class Game {
 
     updateData() {}
     protected _saveGameToDatabase() {}
+    /**
+     * Called after a player joined and received its loadout
+     * Used by the P2P arena game to give kits and move players to their team spawn
+     */
+    onPlayerJoined(_player: Player, _joinData: JoinTokenData) {}
     sendQuestProgress(_userId: string, _progress: Array<{ id: string; delta: number }>) {}
 
     /**

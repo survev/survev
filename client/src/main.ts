@@ -13,6 +13,7 @@ import { math } from "../../shared/utils/math.ts";
 import { Account } from "./account.ts";
 import { Ambiance } from "./ambiance.ts";
 import { api } from "./api.ts";
+import { ArenaUi } from "./arena/arenaUi.ts";
 import { AudioManager } from "./audioManager.ts";
 import { type ConfigKey, ConfigManager, type ConfigType } from "./config.ts";
 import { device } from "./device.ts";
@@ -77,6 +78,7 @@ export class Application {
     inputBinds: InputBinds | null = null;
     inputBindUi: InputBindUi | null = null;
     game: Game | null = null;
+    arena: ArenaUi | null = null;
     loadoutDisplay: LoadoutDisplay | null = null;
     domContentLoaded = false;
     configLoaded = false;
@@ -402,6 +404,7 @@ export class Application {
             }
 
             this.loadoutMenu.loadoutDisplay = this.loadoutDisplay;
+            this.initArena();
             this.onResize();
             this.tryJoinTeam(false);
             Menu.setupModals(this.inputBinds, this.inputBindUi);
@@ -417,6 +420,39 @@ export class Application {
 
     onUnload() {
         this.teamMenu.leave();
+        this.arena?.leave();
+    }
+
+    initArena() {
+        const leaveGame = () => {
+            const game = this.game;
+            if (game && (game.initialized || game.connecting || game.connected)) {
+                game.onQuit();
+            }
+        };
+
+        this.arena = new ArenaUi({
+            getPlayerName: () => {
+                this.setConfigFromDOM();
+                return this.config.get("playerName") ?? "";
+            },
+            isInGame: () => !!this.game?.initialized,
+            leaveGame,
+            startRound: (createConnection, joinToken) => {
+                // leave the previous round (it's probably on the stats screen)
+                leaveGame();
+                this.errorMessage = "";
+                this.game!.tryJoinGameWithConnection(createConnection, joinToken, () => {
+                    this.errorMessage = this.getErrorString("join_game_failed", "host_closed");
+                    this.refreshUi();
+                });
+            },
+        });
+
+        $("#btn-arena").on("click", () => {
+            if (this.teamMenu.active) return;
+            this.arena?.open();
+        });
     }
 
     onResize() {

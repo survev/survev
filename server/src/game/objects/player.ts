@@ -203,6 +203,8 @@ export class PlayerBarn {
             !joinData.loadout,
         );
 
+        this.game.onPlayerJoined(player, joinData);
+
         return player;
     }
 

@@ -1,6 +1,7 @@
 import type { Hono } from "hono";
 import type { UpgradeWebSocket } from "hono/ws";
 import type { SiteInfoRes } from "../../../shared/types/api.ts";
+import { ArenaSignalServer } from "../arenaSignal.ts";
 import { Config } from "../config.ts";
 import { TeamMenu } from "../teamMenu.ts";
 import { GIT_VERSION } from "../utils/gitRevision.ts";
@@ -57,6 +58,7 @@ export class ApiServer {
     readonly logger = new ServerLogger("Server");
 
     teamMenu = new TeamMenu(this);
+    arenaSignal = new ArenaSignalServer();
 
     regions: Record<string, Region> = {};
 
@@ -73,6 +75,7 @@ export class ApiServer {
 
     init(app: Hono, upgradeWebSocket: UpgradeWebSocket) {
         this.teamMenu.init(app, upgradeWebSocket);
+        this.arenaSignal.init(app, upgradeWebSocket);
     }
 
     getSiteInfo(): SiteInfoRes {
