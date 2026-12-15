@@ -2,8 +2,8 @@ import hjson from "hjson";
 import { randomBytes } from "node:crypto";
 import fs from "node:fs";
 import path from "node:path";
+import { getDefaultConfig } from "./configDefaults.ts";
 import type { ConfigType, PartialConfig } from "./configType.ts";
-import { TeamMode } from "./shared/gameConfig.ts";
 import { util } from "./shared/utils/util.ts";
 
 export const configFileName = "survev-config.hjson";
@@ -11,67 +11,7 @@ export const configFileName = "survev-config.hjson";
 export function getConfig(isProduction: boolean, dir: string) {
     const isDev = !isProduction;
 
-    const config: ConfigType = {
-        apiServer: {
-            host: "0.0.0.0",
-            port: 8000,
-        },
-        gameServer: {
-            host: "0.0.0.0",
-            port: 8001,
-            apiServerUrl: "",
-            thisRegion: "local",
-            firstGamePort: 9000,
-            maxGames: 64,
-        },
-        vite: {
-            host: "127.0.0.1",
-            port: 3000,
-        },
-        regions: {},
-        proxies: {},
-        modes: [
-            { mapName: "main", teamMode: TeamMode.Solo, enabled: true },
-            { mapName: "main", teamMode: TeamMode.Duo, enabled: true },
-            { mapName: "main", teamMode: TeamMode.Squad, enabled: true },
-        ],
-        clientTheme: "main",
-        passType: "pass_survivr2",
-        gameTps: 100,
-        netSyncTps: 33,
-        logging: {
-            logDate: true,
-            infoLogs: true,
-            debugLogs: isDev,
-            warnLogs: true,
-            errorLogs: true,
-        },
-        database: {
-            enabled: true,
-            host: "127.0.0.1",
-            user: "survev",
-            password: "survev",
-            database: "survev",
-            port: 5432,
-        },
-        oauthRedirectURI: "",
-        oauthBasePath: "/",
-        secrets: {
-            SURVEV_API_KEY: "",
-            SURVEV_IP_SECRET: "",
-        },
-        captchaEnabled: false,
-        cachingEnabled: false,
-        rateLimitsEnabled: isProduction,
-        uniqueInGameNames: true,
-        debug: {
-            spawnMode: "default",
-            allowBots: isDev,
-            allowEditMsg: isDev,
-            allowMockAccount: isDev,
-        },
-        defaultItems: {},
-    };
+    const config: ConfigType = getDefaultConfig(isProduction);
 
     const dirname = import.meta?.dirname || __dirname;
 
