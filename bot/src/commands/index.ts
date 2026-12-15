@@ -290,7 +290,7 @@ const commands = {
                 type: ApplicationCommandOptionType.String,
             },
             {
-                name: "mode_index",
+                name: "modeIndex",
                 description: "The mode index (0=Solo, 1=Duo, 2=Squad)",
                 required: true,
                 type: ApplicationCommandOptionType.Integer,
