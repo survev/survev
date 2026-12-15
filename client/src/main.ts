@@ -56,6 +56,7 @@ export class Application {
     errorModal = new MenuModal($("#modal-notification"));
     refreshModal = new MenuModal($("#modal-refresh"));
     ipBanModal = new MenuModal($("#modal-ip-banned"));
+    loginRequiredModal = new MenuModal($("#modal-login-required"));
     config = new ConfigManager();
     localization = new Localization();
 
@@ -873,12 +874,7 @@ export class Application {
             this.showErrorModal(err);
         }
         if (err === "login_required") {
-            this.profileUi.showLoginOptions(true);
-            this.waitOnAccount(() => {
-                if (this.quickPlayPendingModeIdx !== -1) {
-                    this.tryQuickStartGame(this.quickPlayPendingModeIdx);
-                }
-            });
+            this.showLoginRequiredModal();
             return;
         }
 
@@ -918,6 +914,14 @@ export class Application {
 
         this.quickPlayPendingModeIdx = -1;
         this.teamMenu.leave("banned");
+        this.refreshUi();
+    }
+
+    showLoginRequiredModal() {
+        this.loginRequiredModal.show(true);
+
+        this.quickPlayPendingModeIdx = -1;
+        this.teamMenu.leave("join_game_failed");
         this.refreshUi();
     }
 
