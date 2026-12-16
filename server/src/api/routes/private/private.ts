@@ -9,7 +9,13 @@ import { TeamMode } from "../../../../../shared/gameConfig.ts";
 import { zGiveItemParams, zRemoveItemParams } from "../../../../../shared/types/moderation.ts";
 import { serverConfigPath } from "../../../config.ts";
 import { isBehindProxy } from "../../../utils/proxyCheck.ts";
-import { type SaveGameBody, zSetClientThemeBody, zSetGameModeBody, zUpdateRegionBody } from "../../../utils/types.ts";
+import {
+    type SaveGameBody,
+    zSetClientThemeBody,
+    zSetForceLoginBody,
+    zSetGameModeBody,
+    zUpdateRegionBody,
+} from "../../../utils/types.ts";
 import { server } from "../../apiServer.ts";
 import { databaseEnabledMiddleware, privateMiddleware, validateParams } from "../../auth/middleware.ts";
 import { getRedisClient } from "../../cache/index.ts";
@@ -75,6 +81,30 @@ export const PrivateRouter = new Hono<Context>()
         });
 
         return c.json({ message: `Set client theme to ${theme}` }, 200);
+    })
+    .post("/set_force_login", validateParams(zSetForceLoginBody), (c) => {
+        const { region, modeIndex, enabled } = c.req.valid("json");
+
+        const regions = region === "all" ? Object.keys(server.regions) : [region];
+        const modeIndices = modeIndex === 3 ? [0, 1, 2] : [modeIndex];
+
+        for (const r of regions) {
+            if (!server.forceLogin[r]) {
+                server.forceLogin[r] = {};
+            }
+            for (const m of modeIndices) {
+                server.forceLogin[r][m] = enabled;
+            }
+        }
+
+        saveConfig(serverConfigPath, {
+            forceLogin: server.forceLogin,
+        });
+
+        return c.json(
+            { message: `Set forceLogin for ${region} mode ${modeIndex} to ${enabled}` },
+            200,
+        );
     })
     .post(
         "/toggle_captcha",

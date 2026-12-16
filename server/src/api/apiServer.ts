@@ -65,9 +65,22 @@ export class ApiServer {
 
     captchaEnabled = Config.captchaEnabled;
 
+    forceLogin = Config.forceLogin;
+
     constructor() {
         for (const region in Config.regions) {
             this.regions.set(region, new Region(region));
+        }
+
+        for (const region of Object.keys(Config.regions)) {
+            if (!this.forceLogin[region]) {
+                this.forceLogin[region] = {};
+            }
+            for (let m = 0; m <= 2; m++) {
+                if (this.forceLogin[region][m] === undefined) {
+                    this.forceLogin[region][m] = false;
+                }
+            }
         }
     }
 
@@ -85,6 +98,7 @@ export class ApiServer {
             gitRevision: GIT_VERSION,
             captchaEnabled: this.captchaEnabled,
             clientTheme: this.clientTheme,
+            forceLogin: this.forceLogin,
         };
 
         for (const [regionId, region] of this.regions.entries()) {

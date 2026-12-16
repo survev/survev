@@ -4815,6 +4815,20 @@ input [type="image"]:focus {
     color: #ffffff;
 }
 
+#modal-login-required .modal-content {
+    text-decoration: none;
+    left: 50%;
+    transform: translateX(-50%);
+    bottom: 50%;
+    animation-name: fadeIn;
+    animation-duration: 0.2s;
+}
+
+#modal-login-required .modal-body {
+    background: #000000;
+    color: #ffffff;
+}
+
 #modal-customize {
     overflow: hidden;
     z-index: 4;

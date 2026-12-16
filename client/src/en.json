@@ -31,6 +31,8 @@
   "index-link-account-to": "Link account to",
   "index-log-in-desc": "Log In / Create Account",
   "index-logging-in": "Logging in",
+  "index-login-required": "Login required to play",
+  "index-login-required-desc": "You must log in to play this game mode.",
   "index-leaderboards": "Leaderboards",
   "index-slogan": "2d Battle Royale",
   "index-region": "Region",

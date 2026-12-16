@@ -56,6 +56,7 @@ export class Application {
     errorModal = new MenuModal($("#modal-notification"));
     refreshModal = new MenuModal($("#modal-refresh"));
     ipBanModal = new MenuModal($("#modal-ip-banned"));
+    loginRequiredModal = new MenuModal($("#modal-login-required"));
     config = new ConfigManager();
     localization = new Localization();
 
@@ -853,6 +854,7 @@ export class Application {
             rate_limited: this.localization.translate("index-rate-limited"),
             server_crashed: this.localization.translate("index-server-crashed"),
             server_restart: this.localization.translate("index-server-restart"),
+            login_required: this.localization.translate("index-login-required"),
         };
         return errMap[err] || errMap[fallback]!;
     }
@@ -870,6 +872,10 @@ export class Application {
         }
         if (err == "behind_proxy" || err == "banned") {
             this.showErrorModal(err);
+        }
+        if (err === "login_required") {
+            this.showLoginRequiredModal();
+            return;
         }
 
         this.errorMessage = this.getErrorString(err, "full");
@@ -908,6 +914,14 @@ export class Application {
 
         this.quickPlayPendingModeIdx = -1;
         this.teamMenu.leave("banned");
+        this.refreshUi();
+    }
+
+    showLoginRequiredModal() {
+        this.loginRequiredModal.show(true);
+
+        this.quickPlayPendingModeIdx = -1;
+        this.teamMenu.leave("join_game_failed");
         this.refreshUi();
     }
 
