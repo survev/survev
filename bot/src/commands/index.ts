@@ -285,13 +285,13 @@ const commands = {
         options: [
             {
                 name: "region",
-                description: "The region (e.g. na, eu, asia, sa, ru)",
+                description: "The region (e.g. na, eu, asia, sa, ru), or 'all' for every region",
                 required: true,
                 type: ApplicationCommandOptionType.String,
             },
             {
                 name: "modeIndex",
-                description: "The mode index (0=Solo, 1=Duo, 2=Squad)",
+                description: "The mode index (0=Solo, 1=Duo, 2=Squad, 3=all modes)",
                 required: true,
                 type: ApplicationCommandOptionType.Integer,
             },
