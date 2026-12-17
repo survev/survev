@@ -67,10 +67,24 @@ type ProxyCheckRes<IP extends string> =
         [k in IP]: IpInfo;
     };
 
+type Detections = Pick<IpInfo["detections"], "proxy" | "vpn">;
+
+type Ip2LocationIoRes = {
+    is_proxy?: boolean;
+    // only returned on some paid plans
+    proxy?: {
+        is_vpn?: boolean;
+    };
+    error?: {
+        error_code: number;
+        error_message: string;
+    };
+};
+
 const proxyCheckCache = new Map<
     string,
     {
-        info: IpInfo;
+        info: Detections;
         expiresAt: number;
     }
 >();
@@ -84,10 +98,48 @@ async function fetchProxyCheck<IP extends string>(ip: IP) {
     return data as ProxyCheckRes<IP>;
 }
 
-export async function isBehindProxy(ip: string, checkVpn: boolean): Promise<boolean> {
-    if (!Config.secrets.PROXYCHECK_KEY) return false;
+async function checkProxyCheck(ip: string): Promise<Detections | undefined> {
+    const proxyRes = await fetchProxyCheck(ip);
+    switch (proxyRes.status) {
+        case "ok":
+        case "warning": {
+            const info = proxyRes[ip];
+            if (proxyRes.status === "warning") {
+                defaultLogger.warn(`ProxyCheck warning, res:`, proxyRes);
+            }
+            assert(info.detections);
+            return info.detections;
+        }
+        case "denied":
+        case "error":
+            defaultLogger.error(`Failed to check for ip ${ip}:`, proxyRes);
+            return undefined;
+    }
+}
 
-    let info: IpInfo | undefined = undefined;
+async function checkIp2LocationIo(ip: string): Promise<Detections | undefined> {
+    const url = new URL("https://api.ip2location.io/");
+    url.searchParams.set("ip", ip);
+    const key = Config.secrets.IP2LOCATION_IO_KEY;
+    const res = await fetchWithRetry(
+        url,
+        key ? { headers: { Authorization: `Bearer ${key}` } } : undefined,
+    );
+
+    const data = (await res.json()) as Ip2LocationIoRes;
+    if (data.error || typeof data.is_proxy !== "boolean") {
+        defaultLogger.error(`Failed to check for ip ${ip}:`, data);
+        return undefined;
+    }
+    // is_proxy covers public proxies, web proxies and Tor exits on the free plan
+    return { proxy: data.is_proxy, vpn: data.proxy?.is_vpn === true };
+}
+
+export async function isBehindProxy(ip: string, checkVpn: boolean): Promise<boolean> {
+    const provider = Config.proxyCheckProvider ?? "proxycheck";
+    if (provider === "proxycheck" && !Config.secrets.PROXYCHECK_KEY) return false;
+
+    let info: Detections | undefined = undefined;
 
     const key = `${ip}_${checkVpn}`;
 
@@ -96,21 +148,9 @@ export async function isBehindProxy(ip: string, checkVpn: boolean): Promise<bool
         info = cached.info;
     } else {
         try {
-            const proxyRes = await fetchProxyCheck(ip);
-            switch (proxyRes.status) {
-                case "ok":
-                case "warning":
-                    info = proxyRes[ip];
-                    if (proxyRes.status === "warning") {
-                        defaultLogger.warn(`ProxyCheck warning, res:`, proxyRes);
-                    }
-                    assert(info.detections);
-                    break;
-                case "denied":
-                case "error":
-                    defaultLogger.error(`Failed to check for ip ${ip}:`, proxyRes);
-                    break;
-            }
+            info = provider === "ip2locationio"
+                ? await checkIp2LocationIo(ip)
+                : await checkProxyCheck(ip);
         } catch (error) {
             defaultLogger.error(`Proxycheck error:`, error);
         }
@@ -125,7 +165,7 @@ export async function isBehindProxy(ip: string, checkVpn: boolean): Promise<bool
         });
     }
 
-    if (checkVpn && info.detections.vpn) return true;
+    if (checkVpn && info.vpn) return true;
 
-    return info.detections.proxy;
+    return info.proxy;
 }
