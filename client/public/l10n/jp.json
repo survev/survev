@@ -33,6 +33,8 @@
   "index-log-in-desc": "ログイン・新規登録",
   "index-logging-in": "ログイン中",
   "index-login-required": "プレイにはログインが必要です",
+  "index-login-required-desc": "この地域でプレイするにはログインが必要です。",
+  "index-team-login-required": "チームメンバー全員がログインする必要があります",
   "index-leaderboards": "リーダーボード",
   "index-slogan": "2Dバトルロワイヤル",
   "index-region": "地域",
