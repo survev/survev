@@ -232,6 +232,12 @@ class Room {
         const roomLeader = this.players[0];
         if (!roomLeader) return;
 
+        if (this.teamMenu.server.forceLogin[this.data.region] && this.players.some((p) => !p.userId)) {
+            this.data.lastError = "login_required";
+            this.sendState();
+            return;
+        }
+
         this.data.findingGame = true;
         this.sendState();
 

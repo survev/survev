@@ -26,7 +26,6 @@ export const zSetClientThemeBody = z.object({
 
 export const zSetForceLoginBody = z.object({
     region: z.string(),
-    modeIndex: z.number().int().min(0).max(3),
     enabled: z.boolean(),
 });
 

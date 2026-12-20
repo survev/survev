@@ -73,13 +73,8 @@ export class ApiServer {
         }
 
         for (const region of Object.keys(Config.regions)) {
-            if (!this.forceLogin[region]) {
-                this.forceLogin[region] = {};
-            }
-            for (let m = 0; m <= 2; m++) {
-                if (this.forceLogin[region][m] === undefined) {
-                    this.forceLogin[region][m] = false;
-                }
+            if (this.forceLogin[region] === undefined) {
+                this.forceLogin[region] = false;
             }
         }
     }

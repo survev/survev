@@ -146,7 +146,7 @@ app.post("/api/find_game_v2", validateParams(zFindGameBody), async (c) => {
         return c.json<FindGameResponse>({ type: "error", error: "mode_disabled" });
     }
 
-    if (server.forceLogin[body.region]?.[body.gameModeIdx] && !user) {
+    if (server.forceLogin[body.region] && !user) {
         return c.json<FindGameResponse>({ type: "error", error: "login_required" }, 401);
     }
 

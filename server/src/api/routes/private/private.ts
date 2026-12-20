@@ -83,18 +83,12 @@ export const PrivateRouter = new Hono<Context>()
         return c.json({ message: `Set client theme to ${theme}` }, 200);
     })
     .post("/set_force_login", validateParams(zSetForceLoginBody), (c) => {
-        const { region, modeIndex, enabled } = c.req.valid("json");
+        const { region, enabled } = c.req.valid("json");
 
         const regions = region === "all" ? Object.keys(server.regions) : [region];
-        const modeIndices = modeIndex === 3 ? [0, 1, 2] : [modeIndex];
 
         for (const r of regions) {
-            if (!server.forceLogin[r]) {
-                server.forceLogin[r] = {};
-            }
-            for (const m of modeIndices) {
-                server.forceLogin[r][m] = enabled;
-            }
+            server.forceLogin[r] = enabled;
         }
 
         saveConfig(serverConfigPath, {
@@ -102,7 +96,7 @@ export const PrivateRouter = new Hono<Context>()
         });
 
         return c.json(
-            { message: `Set forceLogin for ${region} mode ${modeIndex} to ${enabled}` },
+            { message: `Set forceLogin for ${region} to ${enabled}` },
             200,
         );
     })

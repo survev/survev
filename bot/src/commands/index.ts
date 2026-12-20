@@ -278,7 +278,7 @@ const commands = {
     }),
     [Command.SetForceLogin]: createCommand({
         name: Command.SetForceLogin,
-        description: "Sets force login for a region and game mode",
+        description: "Sets force login for a region",
         optionValidator: zSetForceLoginBody,
         requiresAdmin: true,
         isPrivateRoute: true,
@@ -288,12 +288,6 @@ const commands = {
                 description: "The region (e.g. na, eu, asia, sa, ru), or 'all' for every region",
                 required: true,
                 type: ApplicationCommandOptionType.String,
-            },
-            {
-                name: "modeIndex",
-                description: "The mode index (0=Solo, 1=Duo, 2=Squad, 3=all modes)",
-                required: true,
-                type: ApplicationCommandOptionType.Integer,
             },
             {
                 name: "enabled",

@@ -17,7 +17,8 @@ export type TeamMenuErrorType =
     | "kicked"
     | "banned"
     | "behind_proxy"
-    | "rate_limited";
+    | "rate_limited"
+    | "login_required";
 
 export interface RoomData {
     roomUrl: string;

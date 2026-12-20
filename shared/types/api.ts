@@ -110,7 +110,7 @@ export interface SiteInfoRes {
         url: string;
         img: string;
     }>;
-    forceLogin: Record<string, Record<number, boolean>>;
+    forceLogin: Record<string, boolean>;
 }
 
 export interface ProxyDef {
