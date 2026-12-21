@@ -148,6 +148,9 @@ export const ModerationRouter = new Hono()
 
         return c.json({ message: "User has been unbanned." }, 200);
     })
+    .post("/get_force_login", validateParams(z.object()), (c) => {
+        return c.json({ message: JSON.stringify(server.forceLogin) }, 200);
+    })
     .post("/ban_ip", validateParams(zBanIpParams), async (c) => {
         const {
             ips,

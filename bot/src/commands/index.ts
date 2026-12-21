@@ -297,6 +297,12 @@ const commands = {
             },
         ],
     }),
+    [Command.GetForceLogin]: createCommand({
+        name: Command.GetForceLogin,
+        description: "Get force login config",
+        optionValidator: z.object(),
+        options: [],
+    }),
     [Command.ResetPass]: createCommand({
         name: Command.ResetPass,
         description: "Resets the user pass and removes all items they got from it.",
