@@ -351,6 +351,22 @@ export interface ConfigType {
     uniqueInGameNames: boolean;
 
     /**
+     * Force login requirement per region.
+     * Key is region ID (e.g., "na", "eu"), value is boolean.
+     * If true for a region, players must be logged in to join any game mode in that region.
+     * Missing region defaults to false (login not required).
+     *
+     * Example:
+     * ```hjson
+     * forceLogin: {
+     *     na: true,    // NA: all modes require login
+     *     eu: false    // EU: login not required
+     * }
+     * ```
+     */
+    forceLogin: Record<string, boolean>;
+
+    /**
      * Debugging config for development :)
      * All the boolean ones default to false on production and true otherwise.
      */

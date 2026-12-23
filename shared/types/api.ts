@@ -44,6 +44,7 @@ export type FindGameError =
     | "invalid_protocol"
     | "invalid_region"
     | "join_game_failed"
+    | "login_required"
     | "mode_disabled"
     | "rate_limited";
 
@@ -109,6 +110,7 @@ export interface SiteInfoRes {
         url: string;
         img: string;
     }>;
+    forceLogin: Record<string, boolean>;
 }
 
 export interface ProxyDef {

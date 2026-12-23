@@ -35,6 +35,7 @@ function errorTypeToString(type: TeamMenuErrorType, localization: Localization) 
         kicked: localization.translate("index-team-kicked"),
         banned: localization.translate("index-ip-banned"),
         behind_proxy: "behind_proxy", // this will get passed to the main app to show a modal
+        login_required: localization.translate("index-team-login-required"),
     } as Record<TeamMenuErrorType, string>;
     return typeMap[type as keyof typeof typeMap] || typeMap.lost_conn;
 }

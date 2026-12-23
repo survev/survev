@@ -146,6 +146,10 @@ app.post("/api/find_game_v2", validateParams(zFindGameBody), async (c) => {
         return c.json<FindGameResponse>({ type: "error", error: "mode_disabled" });
     }
 
+    if (server.forceLogin[body.region] && !user) {
+        return c.json<FindGameResponse>({ type: "error", error: "login_required" }, 401);
+    }
+
     if (server.captchaEnabled && !user) {
         if (!body.turnstileToken) {
             return c.json<FindGameResponse>({ type: "error", error: "invalid_captcha" });

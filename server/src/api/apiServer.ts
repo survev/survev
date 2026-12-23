@@ -65,9 +65,17 @@ export class ApiServer {
 
     captchaEnabled = Config.captchaEnabled;
 
+    forceLogin = Config.forceLogin;
+
     constructor() {
         for (const region in Config.regions) {
             this.regions.set(region, new Region(region));
+        }
+
+        for (const region of Object.keys(Config.regions)) {
+            if (this.forceLogin[region] === undefined) {
+                this.forceLogin[region] = false;
+            }
         }
     }
 
@@ -85,6 +93,7 @@ export class ApiServer {
             gitRevision: GIT_VERSION,
             captchaEnabled: this.captchaEnabled,
             clientTheme: this.clientTheme,
+            forceLogin: this.forceLogin,
         };
 
         for (const [regionId, region] of this.regions.entries()) {

@@ -27,6 +27,8 @@ export const enum Command {
     RemoveItem = "remove_item",
     SetGameMode = "set_game_mode",
     SetClientTheme = "set_client_theme",
+    SetForceLogin = "set_force_login",
+    GetForceLogin = "get_force_login",
     ResetPass = "reset_pass",
     GiveXp = "give_xp",
     LogoutFromGame = "logout_from_game",

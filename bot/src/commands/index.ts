@@ -4,7 +4,7 @@ import {
     type SlashCommandOptionsOnlyBuilder,
 } from "discord.js";
 import { z } from "zod";
-import { zSetClientThemeBody, zSetGameModeBody } from "../../../server/src/utils/types.ts";
+import { zSetClientThemeBody, zSetForceLoginBody, zSetGameModeBody } from "../../../server/src/utils/types.ts";
 import {
     zBanAccountParams,
     zBanIpParams,
@@ -275,6 +275,33 @@ const commands = {
                 type: ApplicationCommandOptionType.String,
             },
         ],
+    }),
+    [Command.SetForceLogin]: createCommand({
+        name: Command.SetForceLogin,
+        description: "Sets force login for a region",
+        optionValidator: zSetForceLoginBody,
+        requiresAdmin: true,
+        isPrivateRoute: true,
+        options: [
+            {
+                name: "region",
+                description: "The region (e.g. na, eu, asia, sa, ru), or 'all' for every region",
+                required: true,
+                type: ApplicationCommandOptionType.String,
+            },
+            {
+                name: "enabled",
+                description: "Whether to require login",
+                required: true,
+                type: ApplicationCommandOptionType.Boolean,
+            },
+        ],
+    }),
+    [Command.GetForceLogin]: createCommand({
+        name: Command.GetForceLogin,
+        description: "Get force login config",
+        optionValidator: z.object(),
+        options: [],
     }),
     [Command.ResetPass]: createCommand({
         name: Command.ResetPass,

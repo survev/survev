@@ -29,6 +29,9 @@
   "index-link-account-to": "Link account to",
   "index-log-in-desc": "Entrar / Criar Conta",
   "index-logging-in": "Logging in",
+  "index-login-required": "Login necessário para jogar",
+  "index-login-required-desc": "Você precisa fazer login para jogar nesta região.",
+  "index-team-login-required": "Todos os membros da equipe precisam fazer login",
   "index-leaderboards": "Rankings",
 
   "index-slogan": "Batalha Real 2D",
