@@ -1,0 +1,76 @@
+services:
+  postgres:
+    image: postgres:18-alpine
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: survev
+      POSTGRES_PASSWORD: survev
+      POSTGRES_DB: survev
+    volumes:
+      - postgres-data:/var/lib/postgresql
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U survev -d survev"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+  migrate:
+    image: survev-server
+    build:
+      context: .
+      target: server
+    command: ["pnpm", "db:migrate"]
+    environment:
+      # The production config path is relative to the built files, drizzle-kit runs from the source
+      NODE_ENV: development
+    volumes:
+      - ./survev-config.hjson:/app/survev-config.hjson:ro
+    depends_on:
+      postgres:
+        condition: service_healthy
+
+  game:
+    image: survev-server
+    pull_policy: never
+    command: ["node", "--enable-source-maps", "dist/gameServer.js"]
+    init: true
+    restart: unless-stopped
+    # Players and the API server reach the game server through the same region address,
+    # sharing the client network makes "localhost:8001" work for both.
+    network_mode: "service:client"
+    volumes:
+      - ./survev-config.hjson:/app/survev-config.hjson:ro
+      - lost-games:/app/server/lost_game_data
+    depends_on:
+      migrate:
+        condition: service_completed_successfully
+
+  api:
+    image: survev-server
+    pull_policy: never
+    command: ["node", "--enable-source-maps", "dist/index.js"]
+    init: true
+    restart: unless-stopped
+    network_mode: "service:client"
+    volumes:
+      - ./survev-config.hjson:/app/survev-config.hjson:ro
+    depends_on:
+      migrate:
+        condition: service_completed_successfully
+
+  client:
+    image: survev-client
+    build:
+      context: .
+      target: client
+    restart: unless-stopped
+    # The API and game servers use this container's network, so their ports are published here
+    ports:
+      - "80:80"
+      - "8001:8001"
+      # Must cover firstGamePort to firstGamePort + maxGames - 1
+      - "9000-9015:9000-9015"
+
+volumes:
+  postgres-data:
+  lost-games:
