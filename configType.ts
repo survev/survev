@@ -285,8 +285,15 @@ export interface ConfigType {
 
         /**
          * Enables proxycheck.io to ban VPNs and proxies from connecting.
+         * See `proxyCheckProvider`.
          */
         PROXYCHECK_KEY?: string;
+
+        /**
+         * Optional vpndetection.io API key, for regular use with `proxyCheckProvider: "vpndetection"`.
+         * A free one comes from https://app.vpndetection.io.
+         */
+        VPNDETECTION_KEY?: string;
 
         /**
          * Turnstile captcha secret key.
@@ -343,6 +350,16 @@ export interface ConfigType {
      * Enabled by default on production.
      */
     rateLimitsEnabled: boolean;
+
+    /**
+     * Which service checks IPs to ban VPNs and proxies from connecting.
+     * "proxycheck" (proxycheck.io) requires PROXYCHECK_KEY on secrets object.
+     * "vpndetection" (vpndetection.io) needs no key to try it, takes VPNDETECTION_KEY on secrets object
+     * for regular use, and treats Tor exits as proxies.
+     *
+     * Defaults to "proxycheck" when PROXYCHECK_KEY is set, otherwise no IPs are checked.
+     */
+    proxyCheckProvider?: "proxycheck" | "vpndetection";
 
     /**
      * If in-game names should be unique.
