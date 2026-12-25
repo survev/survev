@@ -285,8 +285,16 @@ export interface ConfigType {
 
         /**
          * Enables proxycheck.io to ban VPNs and proxies from connecting.
+         * See `proxyCheckProvider`.
          */
         PROXYCHECK_KEY?: string;
+
+        /**
+         * Optional IP2Location.io API key, used with `proxyCheckProvider: "ip2locationio"`.
+         * Without one, lookups are limited to 1,000 a day; a free key from
+         * https://www.ip2location.io allows 50,000 a month.
+         */
+        IP2LOCATION_IO_KEY?: string;
 
         /**
          * Turnstile captcha secret key.
@@ -343,6 +351,17 @@ export interface ConfigType {
      * Enabled by default on production.
      */
     rateLimitsEnabled: boolean;
+
+    /**
+     * Which service checks IPs to ban VPNs and proxies from connecting.
+     * "proxycheck" (proxycheck.io) requires PROXYCHECK_KEY on secrets object.
+     * "ip2locationio" (IP2Location.io) works without a key and takes an optional
+     * IP2LOCATION_IO_KEY on secrets object. On the free plan it detects public proxies,
+     * web proxies and Tor exits; VPN detection needs a paid plan.
+     *
+     * Defaults to "proxycheck", which only checks IPs when PROXYCHECK_KEY is set.
+     */
+    proxyCheckProvider?: "proxycheck" | "ip2locationio";
 
     /**
      * If in-game names should be unique.
