@@ -1,62 +1,45 @@
 <?xml version="1.0" encoding="UTF-8" standalone="no"?>
 <svg
-   xmlns:dc="http://purl.org/dc/elements/1.1/"
-   xmlns:cc="http://creativecommons.org/ns#"
-   xmlns:rdf="http://www.w3.org/1999/02/22-rdf-syntax-ns#"
-   xmlns:svg="http://www.w3.org/2000/svg"
-   xmlns="http://www.w3.org/2000/svg"
-   xmlns:xlink="http://www.w3.org/1999/xlink"
-   xmlns:sodipodi="http://sodipodi.sourceforge.net/DTD/sodipodi-0.dtd"
-   xmlns:inkscape="http://www.inkscape.org/namespaces/inkscape"
    width="140"
    height="140"
    version="1.1"
    id="svg4"
-   sodipodi:docname="player-base-03.svg"
-   inkscape:version="0.92.2 (5c3e80d, 2017-08-06)">
-  <metadata
-     id="metadata10">
-    <rdf:RDF>
-      <cc:Work
-         rdf:about="">
-        <dc:format>image/svg+xml</dc:format>
-        <dc:type
-           rdf:resource="http://purl.org/dc/dcmitype/StillImage" />
-        <dc:title />
-      </cc:Work>
-    </rdf:RDF>
-  </metadata>
-  <defs
-     id="defs8">
-    <radialGradient
+   sodipodi:docname="player-base-outfitHeaven.svg"
+   inkscape:version="1.4.4 (dcaf3e7, 2026-05-05)"
+   xml:space="preserve"
+   xmlns:inkscape="http://www.inkscape.org/namespaces/inkscape"
+   xmlns:sodipodi="http://sodipodi.sourceforge.net/DTD/sodipodi-0.dtd"
+   xmlns:xlink="http://www.w3.org/1999/xlink"
+   xmlns="http://www.w3.org/2000/svg"
+   xmlns:svg="http://www.w3.org/2000/svg"
+   xmlns:rdf="http://www.w3.org/1999/02/22-rdf-syntax-ns#"
+   xmlns:cc="http://creativecommons.org/ns#"
+   xmlns:dc="http://purl.org/dc/elements/1.1/"><metadata
+     id="metadata10"><rdf:RDF><cc:Work
+         rdf:about=""><dc:format>image/svg+xml</dc:format><dc:type
+           rdf:resource="http://purl.org/dc/dcmitype/StillImage" /><dc:title /></cc:Work></rdf:RDF></metadata><defs
+     id="defs8"><linearGradient
        inkscape:collect="always"
-       xlink:href="#linearGradient821"
-       id="radialGradient832"
-       cx="-140.05359"
-       cy="-64.397835"
-       fx="-140.05359"
-       fy="-64.397835"
-       r="66.500023"
-       gradientTransform="matrix(1.8088133,0.75634257,-0.88515259,2.116981,222.299,217.22421)"
-       gradientUnits="userSpaceOnUse" />
-    <linearGradient
-       inkscape:collect="always"
-       id="linearGradient821">
-      <stop
+       id="linearGradient821"><stop
          style="stop-color:#0fdbff;stop-opacity:1"
          offset="0"
-         id="stop817" />
-      <stop
+         id="stop817" /><stop
          id="stop834"
          offset="0.4567937"
-         style="stop-color:#206ab9;stop-opacity:1" />
-      <stop
+         style="stop-color:#206ab9;stop-opacity:1" /><stop
          style="stop-color:#62005c;stop-opacity:1"
          offset="1"
-         id="stop819" />
-    </linearGradient>
-  </defs>
-  <sodipodi:namedview
+         id="stop819" /></linearGradient><radialGradient
+       inkscape:collect="always"
+       xlink:href="#linearGradient821"
+       id="radialGradient832-2"
+       cx="-140"
+       cy="-64"
+       fx="-140"
+       fy="-64"
+       r="66.5"
+       gradientTransform="matrix(0.84876704,1.7673302,-2.0683939,0.99340225,21.714648,310.05125)"
+       gradientUnits="userSpaceOnUse" /></defs><sodipodi:namedview
      pagecolor="#ffffff"
      bordercolor="#666666"
      borderopacity="1"
@@ -65,28 +48,27 @@
      guidetolerance="10"
      inkscape:pageopacity="0"
      inkscape:pageshadow="2"
-     inkscape:window-width="1920"
-     inkscape:window-height="1017"
+     inkscape:window-width="1470"
+     inkscape:window-height="895"
      id="namedview6"
      showgrid="false"
-     inkscape:zoom="2.285989"
-     inkscape:cx="48.243913"
-     inkscape:cy="96.841501"
-     inkscape:window-x="1912"
-     inkscape:window-y="-8"
-     inkscape:window-maximized="1"
+     inkscape:zoom="1.6164383"
+     inkscape:cx="22.889831"
+     inkscape:cy="149.40255"
+     inkscape:window-x="0"
+     inkscape:window-y="33"
+     inkscape:window-maximized="0"
      inkscape:current-layer="svg4"
      fit-margin-top="3.5"
      fit-margin-bottom="3.5"
      fit-margin-left="3.5"
-     fit-margin-right="3.5" />
-  <ellipse
-     transform="matrix(0.74715544,0.66464934,-0.66464553,0.74715883,0,0)"
+     fit-margin-right="3.5"
+     inkscape:showpageshadow="0"
+     inkscape:pagecheckerboard="0"
+     inkscape:deskcolor="#d1d1d1" /><circle
      stroke-miterlimit="10"
-     id="ellipse2"
-     style="fill:url(#radialGradient832);fill-opacity:1;stroke:none;stroke-width:6.00109148;stroke-miterlimit:10;stroke-opacity:0.769"
-     ry="66.499977"
-     rx="66.500023"
-     cy="5.7754254"
-     cx="98.826309" />
-</svg>
+     id="ellipse2-9"
+     style="fill:url(#radialGradient832-2);fill-opacity:1;stroke:none;stroke-width:6;stroke-miterlimit:10;stroke-opacity:1"
+     cy="70"
+     cx="70"
+     r="66.5" /></svg>

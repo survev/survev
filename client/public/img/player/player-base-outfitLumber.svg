@@ -1,19 +1,19 @@
 <?xml version="1.0" encoding="UTF-8" standalone="no"?>
 <svg
-   xmlns:dc="http://purl.org/dc/elements/1.1/"
-   xmlns:cc="http://creativecommons.org/ns#"
-   xmlns:rdf="http://www.w3.org/1999/02/22-rdf-syntax-ns#"
-   xmlns:svg="http://www.w3.org/2000/svg"
-   xmlns="http://www.w3.org/2000/svg"
-   xmlns:xlink="http://www.w3.org/1999/xlink"
-   xmlns:sodipodi="http://sodipodi.sourceforge.net/DTD/sodipodi-0.dtd"
-   xmlns:inkscape="http://www.inkscape.org/namespaces/inkscape"
    width="140"
    height="140"
    version="1.1"
    id="svg4"
-   sodipodi:docname="player-base-04.svg"
-   inkscape:version="0.92.2 (5c3e80d, 2017-08-06)">
+   sodipodi:docname="player-base-outfitLumber.svg"
+   inkscape:version="1.4.4 (dcaf3e7, 2026-05-05)"
+   xmlns:inkscape="http://www.inkscape.org/namespaces/inkscape"
+   xmlns:sodipodi="http://sodipodi.sourceforge.net/DTD/sodipodi-0.dtd"
+   xmlns:xlink="http://www.w3.org/1999/xlink"
+   xmlns="http://www.w3.org/2000/svg"
+   xmlns:svg="http://www.w3.org/2000/svg"
+   xmlns:rdf="http://www.w3.org/1999/02/22-rdf-syntax-ns#"
+   xmlns:cc="http://creativecommons.org/ns#"
+   xmlns:dc="http://purl.org/dc/elements/1.1/">
   <metadata
      id="metadata10">
     <rdf:RDF>
@@ -22,7 +22,7 @@
         <dc:format>image/svg+xml</dc:format>
         <dc:type
            rdf:resource="http://purl.org/dc/dcmitype/StillImage" />
-        <dc:title></dc:title>
+        <dc:title />
       </cc:Work>
     </rdf:RDF>
   </metadata>
@@ -31,8 +31,11 @@
     <pattern
        inkscape:collect="always"
        xlink:href="#pattern1585"
-       id="pattern1598"
-       patternTransform="translate(-51.005051,38)" />
+       id="pattern2"
+       patternTransform="matrix(0.73472814,0.73472814,-0.73472814,0.73472814,-85.859374,109.48437)"
+       x="0"
+       y="0"
+       preserveAspectRatio="none" />
     <linearGradient
        inkscape:collect="always"
        id="linearGradient1569">
@@ -50,7 +53,8 @@
        width="32"
        height="32"
        patternTransform="translate(-80,108)"
-       id="pattern827">
+       id="pattern827"
+       inkscape:label="pattern827">
       <rect
          y="16"
          x="0"
@@ -84,17 +88,19 @@
        inkscape:collect="always"
        xlink:href="#linearGradient1569"
        id="linearGradient1573"
-       x1="12"
-       y1="24"
-       x2="124"
-       y2="120"
-       gradientUnits="userSpaceOnUse" />
+       x1="15.846381"
+       y1="19.84638"
+       x2="120.15362"
+       y2="124.15362"
+       gradientUnits="userSpaceOnUse"
+       gradientTransform="translate(3.2e-6)" />
     <pattern
        patternUnits="userSpaceOnUse"
        width="32"
        height="32"
        patternTransform="translate(-80,108)"
-       id="pattern1585">
+       id="pattern1585"
+       inkscape:label="pattern1585">
       <rect
          id="rect833"
          y="0"
@@ -141,16 +147,16 @@
      guidetolerance="10"
      inkscape:pageopacity="0"
      inkscape:pageshadow="2"
-     inkscape:window-width="1920"
-     inkscape:window-height="1017"
+     inkscape:window-width="1470"
+     inkscape:window-height="895"
      id="namedview6"
      showgrid="true"
-     inkscape:zoom="3.2328766"
-     inkscape:cx="38.667697"
-     inkscape:cy="73.959154"
-     inkscape:window-x="1912"
-     inkscape:window-y="-8"
-     inkscape:window-maximized="1"
+     inkscape:zoom="1.1429945"
+     inkscape:cx="88.36438"
+     inkscape:cy="168.41726"
+     inkscape:window-x="0"
+     inkscape:window-y="33"
+     inkscape:window-maximized="0"
      inkscape:current-layer="svg4"
      fit-margin-top="3.5"
      fit-margin-bottom="3.5"
@@ -159,13 +165,19 @@
      inkscape:object-paths="true"
      inkscape:snap-intersection-paths="true"
      inkscape:snap-smooth-nodes="true"
-     inkscape:snap-midpoints="true">
+     inkscape:snap-midpoints="true"
+     inkscape:showpageshadow="0"
+     inkscape:pagecheckerboard="0"
+     inkscape:deskcolor="#d1d1d1">
     <inkscape:grid
        type="xygrid"
        id="grid817"
        empspacing="4"
        spacingy="4"
-       spacingx="4" />
+       spacingx="4"
+       originx="0"
+       originy="0"
+       units="px" />
   </sodipodi:namedview>
   <rect
      style="stroke:none;fill:url(#pattern1585)"
@@ -175,16 +187,15 @@
      y="108"
      id="rect1592" />
   <circle
-     style="fill:url(#pattern1598);fill-opacity:1;stroke:none;stroke-width:28.5;stroke-linecap:round;stroke-linejoin:miter;stroke-miterlimit:4;stroke-dasharray:none;stroke-opacity:1"
+     style="fill:url(#pattern2);stroke:none;stroke-width:29.6133;stroke-linecap:round;stroke-linejoin:miter;stroke-miterlimit:4;stroke-dasharray:none;stroke-opacity:1"
      id="path1559"
-     cx="98.994949"
-     cy="7.1054274e-015"
-     r="66.5"
-     transform="rotate(45)" />
+     cx="70"
+     cy="70"
+     r="66.5" />
   <circle
-     r="66.5"
      cy="70"
      cx="70"
      id="circle1563"
-     style="fill:url(#linearGradient1573);fill-opacity:1;stroke:none;stroke-width:28.5;stroke-linecap:round;stroke-linejoin:miter;stroke-miterlimit:4;stroke-dasharray:none;stroke-opacity:1" />
+     style="fill:url(#linearGradient1573);fill-opacity:1;stroke:none;stroke-width:28.5;stroke-linecap:round;stroke-linejoin:miter;stroke-miterlimit:4;stroke-dasharray:none;stroke-opacity:1"
+     r="66.5" />
 </svg>

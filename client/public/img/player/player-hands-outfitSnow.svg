@@ -5,7 +5,7 @@
    version="1.1"
    id="svg4"
    sodipodi:docname="player-hands-outfitSnow.svg"
-   inkscape:version="1.4 (e7c3feb1, 2024-10-09)"
+   inkscape:version="1.4.4 (dcaf3e7, 2026-05-05)"
    xmlns:inkscape="http://www.inkscape.org/namespaces/inkscape"
    xmlns:sodipodi="http://sodipodi.sourceforge.net/DTD/sodipodi-0.dtd"
    xmlns="http://www.w3.org/2000/svg"
@@ -36,36 +36,32 @@
      guidetolerance="10"
      inkscape:pageopacity="0"
      inkscape:pageshadow="2"
-     inkscape:window-width="1464"
-     inkscape:window-height="921"
+     inkscape:window-width="1470"
+     inkscape:window-height="895"
      id="namedview6"
      showgrid="false"
      inkscape:zoom="3.7714093"
-     inkscape:cx="14.583408"
-     inkscape:cy="54.356338"
-     inkscape:window-x="50"
+     inkscape:cx="14.848561"
+     inkscape:cy="54.223762"
+     inkscape:window-x="0"
      inkscape:window-y="33"
-     inkscape:window-maximized="1"
+     inkscape:window-maximized="0"
      inkscape:current-layer="svg4"
      inkscape:showpageshadow="2"
      inkscape:pagecheckerboard="0"
      inkscape:deskcolor="#d1d1d1" />
-  <ellipse
-     cx="-35.633347"
-     cy="40.220539"
-     transform="matrix(0.06025201,-0.9981832,0.99817113,0.06045152,0,0)"
-     rx="30.483063"
-     ry="30.432423"
+  <circle
+     cx="38"
+     cy="38"
      stroke-miterlimit="10"
      id="ellipse2"
-     style="fill:#f4f6f6;stroke:#333333;stroke-width:11.09626675;stroke-miterlimit:10;fill-opacity:1" />
-  <ellipse
-     cx="-35.633064"
-     cy="40.22028"
-     transform="matrix(0.06024497,-0.99818362,0.99817071,0.06045855,0,0)"
-     rx="22.184431"
-     ry="22.145008"
+     style="fill:#f4f6f6;fill-opacity:1;stroke:#333333;stroke-width:11;stroke-miterlimit:10"
+     r="30.5" />
+  <circle
+     cx="38"
+     cy="38"
      stroke-miterlimit="10"
      id="ellipse2-9-9"
-     style="fill:none;fill-opacity:1;stroke:#000000;stroke-width:5.5;stroke-miterlimit:10;stroke-dasharray:none;stroke-opacity:0.2" />
+     style="fill:none;fill-opacity:1;stroke:#000000;stroke-width:5.5;stroke-miterlimit:10;stroke-dasharray:none;stroke-opacity:0.2"
+     r="22.25" />
 </svg>
