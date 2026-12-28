@@ -289,6 +289,15 @@ export class UiManager {
         $(".ui-map-expand").on("mousedown", (e) => {
             e.stopPropagation();
         });
+        $(".ui-map-expand").on("touchend", (e) => {
+            e.stopPropagation();
+            e.preventDefault();
+            if (device.touch) {
+                if (!this.bigmapDisplayed) {
+                    this.displayMapLarge();
+                }
+            }
+        });
         $(".ui-map-expand").on("click", (_e) => {
             if (device.touch) {
                 if (!this.bigmapDisplayed) {
@@ -557,6 +566,7 @@ export class UiManager {
         this.roleMenuConfirm.off("click");
         $(".ui-role-option").off("click");
         $(".ui-map-expand").off("mousedown");
+        $(".ui-map-expand").off("touchend");
         $(".ui-map-expand").off("click");
         $("#ui-map-minimize").off("mousedown");
         $("#ui-map-minimize").off("click");
