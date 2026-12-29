@@ -4713,7 +4713,12 @@ export class Player extends BaseGameObject {
         // regardless if the player is attacking or not
         this.speed += equipSpeed;
 
-        if (this.shotSlowdownTimer > 0 && weaponDef.speed.attack !== undefined) {
+        const isWeaponAttacking =
+            // gun
+            this.shotSlowdownTimer > 0
+            // melee
+            || this.weaponManager.meleeAttacks.length > 0;
+        if (isWeaponAttacking && weaponDef.speed.attack !== undefined) {
             this.speed += weaponDef.speed.attack;
         }
 
