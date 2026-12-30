@@ -18,7 +18,6 @@ import { Editor } from "./debug/editor.ts";
 
 import { GameObjectDefs } from "../../shared/defs/register.ts";
 import { type Connection, ConnectionState, WebsocketConnection } from "../../shared/net/connection.ts";
-import { SpectateAction } from "../../shared/net/spectateMsg.ts";
 import type { GameWsDisconnectReason } from "../../shared/types/api.ts";
 import { device } from "./device.ts";
 import { EmoteBarn } from "./emote.ts";
@@ -169,16 +168,16 @@ export class Game {
                 joinMessage.isMobile = device.mobile || window.mobile!;
                 joinMessage.bot = false;
                 joinMessage.loadout = this.m_config.get("loadout")!;
-                this.m_sendMessage(net.MsgType.Join, joinMessage, 8192);
+                this.m_sendMessage(joinMessage, 8192);
             };
             this.m_connection.onMessage = (data) => {
                 const msgStream = new net.MsgStream(data);
                 while (true) {
-                    const type = msgStream.deserializeMsgType();
-                    if (type == net.MsgType.None) {
+                    const msg = msgStream.deserializeServerMsg();
+                    if (!msg) {
                         break;
                     }
-                    this.m_onMsg(type, msgStream.getStream());
+                    this.m_onMsg(msg);
                     msgStream.stream.readAlignToNextByte();
                 }
                 this.debugHUD?.netInGraph.addEntry(
@@ -657,21 +656,21 @@ export class Game {
 
             // Process 'drop' actions triggered from the ui
             let playDropSound = false;
-            for (let X = 0; X < this.m_ui2Manager.uiEvents.length; X++) {
-                const uiEvent = this.m_ui2Manager.uiEvents[X];
+            for (let i = 0; i < this.m_ui2Manager.uiEvents.length; i++) {
+                const uiEvent = this.m_ui2Manager.uiEvents[i];
                 if (uiEvent.action == "drop") {
                     const dropMsg = new net.DropItemMsg();
                     if (uiEvent.type == "weapon") {
                         const eventData = uiEvent.data as number;
-                        const Y = this.m_activePlayer.m_localData.m_weapons;
-                        dropMsg.item = Y[eventData].type;
+                        const weapons = this.m_activePlayer.m_localData.m_weapons;
+                        dropMsg.item = weapons[eventData].type;
                         dropMsg.weapIdx = eventData;
                     } else if (uiEvent.type == "perk") {
                         const eventData = uiEvent.data as number;
-                        const J = this.m_activePlayer.m_netData.m_perks;
-                        const Q = J.length > eventData ? J[eventData] : null;
-                        if (Q?.droppable) {
-                            dropMsg.item = Q.type;
+                        const perks = this.m_activePlayer.m_netData.m_perks;
+                        const perk = perks.length > eventData ? perks[eventData] : null;
+                        if (perk?.droppable) {
+                            dropMsg.item = perk.type;
                         }
                     } else {
                         const item = uiEvent.data == "helmet"
@@ -682,7 +681,7 @@ export class Game {
                         dropMsg.item = item as string;
                     }
                     if (dropMsg.item != "") {
-                        this.m_sendMessage(net.MsgType.DropItem, dropMsg, 128);
+                        this.m_sendMessage(dropMsg);
                         if (dropMsg.item != "fists") {
                             playDropSound = true;
                         }
@@ -697,30 +696,26 @@ export class Game {
             if (this.m_uiManager.roleSelected) {
                 const roleSelectMessage = new net.PerkModeRoleSelectMsg();
                 roleSelectMessage.role = this.m_uiManager.roleSelected;
-                this.m_sendMessage(
-                    net.MsgType.PerkModeRoleSelect,
-                    roleSelectMessage,
-                    128,
-                );
+                this.m_sendMessage(roleSelectMessage);
                 this.m_config.set("perkModeRole", roleSelectMessage.role);
             }
         }
 
         let specAction = this.m_uiManager.specAction;
-        if (specAction === SpectateAction.None && this.m_spectating) {
+        if (specAction === net.SpectateAction.None && this.m_spectating) {
             if (this.m_input.keyPressed(Key.Right)) {
-                specAction = SpectateAction.Next;
+                specAction = net.SpectateAction.Next;
             } else if (this.m_input.keyPressed(Key.Left)) {
-                specAction = SpectateAction.Prev;
+                specAction = net.SpectateAction.Prev;
             }
         }
 
-        if (specAction !== SpectateAction.None) {
+        if (specAction !== net.SpectateAction.None) {
             const specMsg = new net.SpectateMsg();
             specMsg.action = specAction;
-            this.m_sendMessage(net.MsgType.Spectate, specMsg, 128);
+            this.m_sendMessage(specMsg);
 
-            this.m_uiManager.specAction = SpectateAction.None;
+            this.m_uiManager.specAction = net.SpectateAction.None;
         }
 
         this.m_uiManager.reloadTouched = false;
@@ -765,7 +760,7 @@ export class Game {
                 this.seqInFlight = true;
                 inputMsg.seq = this.seq;
             }
-            this.m_sendMessage(net.MsgType.Input, inputMsg, 128);
+            this.m_sendMessage(inputMsg);
             this.m_inputMsgTimeout = 1;
             this.m_prevInputMsg = inputMsg;
         }
@@ -775,7 +770,7 @@ export class Game {
 
         if (IS_DEV && this.editor.enabled && this.editor.sendMsg) {
             var msg = this.editor.getMsg();
-            this.m_sendMessage(net.MsgType.Edit, msg);
+            this.m_sendMessage(msg);
             this.editor.postSerialization();
         }
 
@@ -911,19 +906,19 @@ export class Game {
         for (let i = 0; i < this.m_emoteBarn.newPings.length; i++) {
             const ping = this.m_emoteBarn.newPings[i];
             const msg = new net.EmoteMsg();
-            msg.type = ping.type;
+            msg.emoteType = ping.type;
             msg.pos = ping.pos;
             msg.isPing = true;
-            this.m_sendMessage(net.MsgType.Emote, msg, 128);
+            this.m_sendMessage(msg);
         }
         this.m_emoteBarn.newPings = [];
         for (let i = 0; i < this.m_emoteBarn.newEmotes.length; i++) {
             const emote = this.m_emoteBarn.newEmotes[i];
             const msg = new net.EmoteMsg();
-            msg.type = emote.type;
+            msg.emoteType = emote.type;
             msg.pos = emote.pos;
             msg.isPing = false;
-            this.m_sendMessage(net.MsgType.Emote, msg, 128);
+            this.m_sendMessage(msg);
         }
         this.m_emoteBarn.newEmotes = [];
 
@@ -1120,30 +1115,29 @@ export class Game {
             this.m_objectCreator.m_deleteObj(msg.delObjIds[i]);
         }
 
-        // Update full objects
-        for (let i = 0; i < msg.fullObjects.length; i++) {
-            const obj = msg.fullObjects[i];
-            this.m_objectCreator.m_updateObjFull(obj.__type, obj.__id, obj, ctx);
-        }
+        // Update objects
+        for (let i = 0; i < msg.dirtyObjs.length; i++) {
+            const obj = msg.dirtyObjs[i];
 
-        // Update partial objects
-        for (let i = 0; i < msg.partObjects.length; i++) {
-            const obj = msg.partObjects[i];
+            if (obj.fullDirty) {
+                this.m_objectCreator.m_updateObjFull(obj.__type, obj.__id, obj, ctx);
+            } else {
+                const clientType = this.m_objectCreator.m_getObjById(obj.__id)?.__type ?? 0;
+                if (obj.__type !== clientType) {
+                    const errString = `updateObjPart: type mismatch, received ${obj.__type}, client has ${clientType};`;
+                    errorLogManager.logError(errString, {
+                        id: obj.__id,
+                        ids: Object.keys(this.m_objectCreator.m_idToObj),
+                        msg,
+                    });
+                    console.error(errString);
+                    continue;
+                }
 
-            const clientType = this.m_objectCreator.m_getObjById(obj.__id)?.__type ?? 0;
-            if (obj.__type !== clientType) {
-                const errString = `updateObjPart: type mismatch, received ${obj.__type}, client has ${clientType};`;
-                errorLogManager.logError(errString, {
-                    id: obj.__id,
-                    ids: Object.keys(this.m_objectCreator.m_idToObj),
-                    msg,
-                });
-                console.error(errString);
-                continue;
+                this.m_objectCreator.m_updateObjPart(obj.__id, obj, ctx);
             }
-
-            this.m_objectCreator.m_updateObjPart(obj.__id, obj, ctx);
         }
+
         this.m_spectating = this.m_activeId != this.m_localId;
         this.m_activePlayer = this.m_playerBarn.getPlayerById(this.m_activeId)!;
         this.m_activePlayer.m_setLocalData(msg.activePlayerData);
@@ -1230,11 +1224,9 @@ export class Game {
     }
 
     // Socket functions
-    m_onMsg(type: net.MsgType, stream: net.BitStream) {
-        switch (type) {
-            case net.MsgType.Joined: {
-                const msg = new net.JoinedMsg();
-                msg.deserialize(stream);
+    m_onMsg(msg: net.ServerMsg) {
+        switch (msg.type) {
+            case net.ServerMsgType.Joined: {
                 this.onJoin();
                 this.teamMode = msg.teamMode;
                 this.m_localId = msg.playerId;
@@ -1263,9 +1255,7 @@ export class Game {
                 SDK.gamePlayStart();
                 break;
             }
-            case net.MsgType.Map: {
-                const msg = new net.MapMsg();
-                msg.deserialize(stream);
+            case net.ServerMsgType.Map: {
                 this.m_map.loadMap(
                     msg,
                     this.m_camera,
@@ -1300,16 +1290,12 @@ export class Game {
                 }
                 break;
             }
-            case net.MsgType.Update: {
-                const msg = new net.UpdateMsg();
-                msg.deserialize(stream, this.m_objectCreator);
+            case net.ServerMsgType.Update: {
                 this.m_playing = true;
                 this.m_processGameUpdate(msg);
                 break;
             }
-            case net.MsgType.Kill: {
-                const msg = new net.KillMsg();
-                msg.deserialize(stream);
+            case net.ServerMsgType.Kill: {
                 const sourceType = msg.itemSourceType || msg.mapSourceType;
                 const activeTeamId = this.m_playerBarn.getPlayerInfo(
                     this.m_activeId,
@@ -1411,9 +1397,7 @@ export class Game {
 
                 break;
             }
-            case net.MsgType.RoleAnnouncement: {
-                const msg = new net.RoleAnnouncementMsg();
-                msg.deserialize(stream);
+            case net.ServerMsgType.RoleAnnouncement: {
                 const roleDef = GameObjectDefs.typeToDef(msg.role, "role");
                 const playerInfo = this.m_playerBarn.getPlayerInfo(msg.playerId);
                 const nameText = helpers.htmlEscape(
@@ -1504,20 +1488,12 @@ export class Game {
                 }
                 break;
             }
-            case net.MsgType.PlayerStats: {
-                const msg = new net.PlayerStatsMsg();
-                msg.deserialize(stream);
+            case net.ServerMsgType.PlayerStats: {
                 this.m_uiManager.setLocalStats(msg.playerStats);
                 this.m_uiManager.showTeamAd(msg.playerStats, this.m_ui2Manager);
                 break;
             }
-            case net.MsgType.Stats: {
-                stream.readString();
-                break;
-            }
-            case net.MsgType.GameOver: {
-                const msg = new net.GameOverMsg();
-                msg.deserialize(stream);
+            case net.ServerMsgType.GameOver: {
                 this.m_gameOver = msg.gameOver;
                 const localTeamId = this.m_playerBarn.getPlayerInfo(
                     this.m_localId,
@@ -1558,10 +1534,8 @@ export class Game {
                 this.m_touch.hideAll();
                 break;
             }
-            case net.MsgType.Pickup: {
-                const msg = new net.PickupMsg();
-                msg.deserialize(stream);
-                if (msg.type == net.PickupMsgType.Success && msg.item) {
+            case net.ServerMsgType.Pickup: {
+                if (msg.pickupType == net.PickupMsgType.Success && msg.item) {
                     this.m_activePlayer.playItemPickupSound(
                         msg.item,
                         this.m_audioManager,
@@ -1571,19 +1545,16 @@ export class Game {
                         this.m_ui2Manager.addRareLootMessage(msg.item, true);
                     }
                 } else {
-                    this.m_ui2Manager.displayPickupMessage(msg.type);
+                    this.m_ui2Manager.displayPickupMessage(msg.pickupType);
                 }
                 break;
             }
-            case net.MsgType.UpdatePass: {
-                new net.UpdatePassMsg().deserialize(stream);
+            case net.ServerMsgType.UpdatePass: {
                 this.m_updatePass = true;
                 this.m_updatePassDelay = 0;
                 break;
             }
-            case net.MsgType.AliveCounts: {
-                const msg = new net.AliveCountsMsg();
-                msg.deserialize(stream);
+            case net.ServerMsgType.AliveCounts: {
                 if (msg.teamAliveCounts.length == 1) {
                     this.m_uiManager.updatePlayersAlive(msg.teamAliveCounts[0]);
                 } else if (msg.teamAliveCounts.length >= 2) {
@@ -1595,10 +1566,9 @@ export class Game {
         }
     }
 
-    m_sendMessage(type: net.MsgType, data: net.Msg, maxLen?: number) {
-        const bufSz = maxLen || 128;
-        const msgStream = new net.MsgStream(new ArrayBuffer(bufSz));
-        msgStream.serializeMsg(type, data);
+    m_sendMessage(msg: net.ClientMsg, maxLen = 128) {
+        const msgStream = new net.MsgStream(new ArrayBuffer(maxLen));
+        msgStream.serializeMsg(msg);
         this.m_sendMessageImpl(msgStream);
     }
 

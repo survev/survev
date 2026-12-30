@@ -21,6 +21,7 @@
     "import/no-cycle": "off",
     "eslint/no-unused-vars": "off",
     "typescript/no-this-alias": "off",
+    "typescript/no-duplicate-enum-values": "off",
     "import/extensions": [
       "error",
       "always",
