@@ -236,13 +236,17 @@ async function setupRegions(config: PartialConfig) {
 }
 
 async function setupProxyCheck(config: PartialConfig) {
-    const enableProxyCheck = await prompt<{ value: boolean }>({
-        message: "Would you like to enable proxycheck.io to ban VPNs and proxies?",
+    const proxyCheck = await prompt<{ value: "none" | "proxycheck" | "ip2locationio" }>({
+        message: "Would you like to ban VPNs and proxies?",
         name: "value",
-        type: "confirm",
-        initial: false,
+        type: "select",
+        choices: [
+            { name: "none", message: "No" },
+            { name: "proxycheck", message: "Yes, with proxycheck.io (API key)" },
+            { name: "ip2locationio", message: "Yes, with IP2Location.io (API key optional)" },
+        ],
     });
-    if (enableProxyCheck.value) {
+    if (proxyCheck.value === "proxycheck") {
         const proxycheckKey = await prompt<{ value: string }>({
             message: "Enter proxycheck API key",
             name: "value",
@@ -250,6 +254,17 @@ async function setupProxyCheck(config: PartialConfig) {
         });
         config.secrets ??= {};
         config.secrets.PROXYCHECK_KEY = proxycheckKey.value;
+    } else if (proxyCheck.value === "ip2locationio") {
+        config.proxyCheckProvider = "ip2locationio";
+        const ip2locationKey = await prompt<{ value: string }>({
+            message: "Enter IP2Location.io API key (optional, leave empty for 1,000 lookups a day)",
+            name: "value",
+            type: "text",
+        });
+        if (ip2locationKey.value) {
+            config.secrets ??= {};
+            config.secrets.IP2LOCATION_IO_KEY = ip2locationKey.value;
+        }
     }
 }
 
