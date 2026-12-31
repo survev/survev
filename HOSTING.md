@@ -12,7 +12,34 @@ You can find cheap VPS hosts at [Ionos](https://www.ionos.com/), [A2 Hosting](ht
 
 If you accept the risk, you can host a dedicated server on your home network. However, you will need to [port forward](https://en.wikipedia.org/wiki/Port_forwarding) the necessary ports via your router for others to access your server. Do not do this unless you understand what you are doing. Previous Linux knowledge required.
 
-## Setup
+## Docker
+If you have [Docker](https://docs.docker.com/engine/install/) with Compose installed, you can run the client, API server, game server and PostgreSQL database without installing the other dependencies.
+
+Clone the repository and copy the example config:
+```sh
+git clone https://github.com/survev/survev.git
+cd survev
+cp docker/survev-config.example.hjson survev-config.hjson
+```
+
+Edit `survev-config.hjson`:
+ * Set `SURVEV_API_KEY` and `SURVEV_IP_SECRET` to random values, you can generate them with `openssl rand -base64 32`.
+ * To let others join, replace `localhost` in the region address and `oauthRedirectURI` with your domain or public IP.
+
+Then build and start everything:
+```sh
+docker compose up -d --build
+```
+
+The game will be available at `http://localhost`. Ports `80`, `8001` and `9000-9015` need to be open for others to join.
+
+After changing `regions`, `proxies`, `clientTheme` or `passType` run the command above again, since they are compiled into the client. For other options `docker compose restart game api` is enough.
+
+To update, run `git pull` and the command above again. Database migrations are applied automatically.
+
+**NOTE:** This setup serves plain HTTP. For HTTPS, put a reverse proxy in front of the client, and see the `ssl` options in `configType.ts` for the game server.
+
+## Manual setup
 This tutorial is written assuming you are using [Ubuntu 20.04](https://ubuntu.com/). Follow accordingly based on the distribution you are using.
 
 ### Logging into the machine 

@@ -1,0 +1,31 @@
+{
+  apiServer: {
+    proxyIPHeader: X-Real-IP
+  }
+  gameServer: {
+    apiServerUrl: http://127.0.0.1:8000
+    thisRegion: local
+    # Each game uses its own port, starting at 9000.
+    # Change the ports in docker-compose.yml too if you change this.
+    maxGames: 16
+  }
+  regions: {
+    local: {
+      https: false
+      # Replace localhost with your domain or public IP
+      address: localhost:8001
+      l10n: index-local
+    }
+  }
+  # The URL players open in their browser
+  oauthRedirectURI: http://localhost
+  database: {
+    enabled: true
+    host: postgres
+  }
+  secrets: {
+    # Generate each one with: openssl rand -base64 32
+    SURVEV_API_KEY: ""
+    SURVEV_IP_SECRET: ""
+  }
+}
