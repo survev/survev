@@ -4682,6 +4682,11 @@ export class Player extends BaseGameObject {
     }
 
     recalculateSpeed(hasTreeClimbing: boolean): void {
+        const weaponDef = GameObjectDefs.typeToDef(this.activeWeapon) as
+            | GunDef
+            | MeleeDef
+            | ThrowableDef;
+
         if (this.debug.speedEnabled) {
             this.speed = this.debug.speed;
         } else if (this.actionType == GameConfig.Action.Revive) {
@@ -4697,21 +4702,16 @@ export class Player extends BaseGameObject {
             this.speed = GameConfig.player.downedMoveSpeed;
         } else {
             this.speed = GameConfig.player.moveSpeed;
+
+            // equip speed applies at ALL times while holding a weapon (not downed obviously),
+            // regardless if the player is attacking or not
+            let equipSpeed = weaponDef.speed.equip;
+            if (this.hasPerk("small_arms") && weaponDef.type == "gun") {
+                equipSpeed = PerkProperties.small_arms.gunEquipSpeed;
+            }
+
+            this.speed += equipSpeed;
         }
-
-        const weaponDef = GameObjectDefs.typeToDef(this.activeWeapon) as
-            | GunDef
-            | MeleeDef
-            | ThrowableDef;
-
-        let equipSpeed = weaponDef.speed.equip;
-        if (this.hasPerk("small_arms") && weaponDef.type == "gun") {
-            equipSpeed = PerkProperties.small_arms.gunEquipSpeed;
-        }
-
-        // equip speed applies at ALL times while holding a weapon,
-        // regardless if the player is attacking or not
-        this.speed += equipSpeed;
 
         const isWeaponAttacking =
             // gun
