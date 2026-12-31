@@ -4699,21 +4699,26 @@ export class Player extends BaseGameObject {
             this.speed = GameConfig.player.moveSpeed;
         }
 
-        // if melee is selected increase speed
         const weaponDef = GameObjectDefs.typeToDef(this.activeWeapon) as
             | GunDef
             | MeleeDef
             | ThrowableDef;
-        if (this.weaponManager.meleeAttacks.length == 0) {
-            let equipSpeed = weaponDef.speed.equip;
-            if (this.hasPerk("small_arms") && weaponDef.type == "gun") {
-                equipSpeed = PerkProperties.small_arms.gunEquipSpeed;
-            }
 
-            this.speed += equipSpeed;
+        let equipSpeed = weaponDef.speed.equip;
+        if (this.hasPerk("small_arms") && weaponDef.type == "gun") {
+            equipSpeed = PerkProperties.small_arms.gunEquipSpeed;
         }
 
-        if (this.shotSlowdownTimer > 0 && weaponDef.speed.attack !== undefined) {
+        // equip speed applies at ALL times while holding a weapon,
+        // regardless if the player is attacking or not
+        this.speed += equipSpeed;
+
+        const isWeaponAttacking =
+            // gun
+            this.shotSlowdownTimer > 0
+            // melee
+            || this.weaponManager.meleeAttacks.length > 0;
+        if (isWeaponAttacking && weaponDef.speed.attack !== undefined) {
             this.speed += weaponDef.speed.attack;
         }
 
