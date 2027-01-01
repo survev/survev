@@ -24,6 +24,7 @@ import {
     type HasteType,
     type Input,
     type InventoryItem,
+    PlayerState,
 } from "../../../../shared/gameConfig.ts";
 import * as net from "../../../../shared/net/net.ts";
 import { ObjectType } from "../../../../shared/net/objectSerializeFns.ts";
@@ -858,8 +859,15 @@ export class Player extends BaseGameObject {
 
     layer: number;
     aimLayer = 0;
-    dead = false;
-    downed = false;
+    state: PlayerState = PlayerState.Alive;
+
+    get dead(): boolean {
+        return this.state == PlayerState.Dead;
+    }
+
+    get downed(): boolean {
+        return this.state == PlayerState.Downed;
+    }
 
     downedCount = 0;
     /**
@@ -1800,7 +1808,7 @@ export class Player extends BaseGameObject {
                 ) {
                     this.applyActionFunc((target: Player) => {
                         if (!target.downed) return;
-                        target.downed = false;
+                        target.state = PlayerState.Alive;
                         target.downedBy = undefined;
                         target.downedDamageTicker = 0;
                         if (this.hasPerk("boosted_revive")) {
@@ -2718,7 +2726,7 @@ export class Player extends BaseGameObject {
     downedBy: Player | undefined;
     /** downs a player */
     down(params: DamageParams): void {
-        this.downed = true;
+        this.state = PlayerState.Downed;
         this.downedCount++;
         this.downedDamageTicker = GameConfig.player.downedDamageBuffer;
         this.boost = 0;
@@ -2776,8 +2784,7 @@ export class Player extends BaseGameObject {
 
     kill(params: DamageParams): void {
         if (this.dead) return;
-        if (this.downed) this.downed = false;
-        this.dead = true;
+        this.state = PlayerState.Dead;
         this.killedIndex = this.game.playerBarn.nextKilledNumber++;
         this.boost = 0;
         this.actionType = GameConfig.Action.None;
@@ -3792,8 +3799,7 @@ export class Player extends BaseGameObject {
                 hasData: visible || p.playerStatusDirty,
                 pos: p.pos,
                 visible,
-                dead: p.dead,
-                downed: p.downed,
+                state: p.state,
                 role: p.role,
             };
         });

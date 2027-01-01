@@ -2,7 +2,7 @@ import * as PIXI from "pixi.js-legacy";
 
 import type { OutfitDef } from "../../../shared/defs/gameObjects/outfitDefs.ts";
 import { GameObjectDefs } from "../../../shared/defs/register.ts";
-import { type Action, type Anim, GameConfig } from "../../../shared/gameConfig.ts";
+import { type Action, type Anim, GameConfig, PlayerState } from "../../../shared/gameConfig.ts";
 import type { MapMsg } from "../../../shared/net/mapMsg.ts";
 import { type ObjectData, ObjectType } from "../../../shared/net/objectSerializeFns.ts";
 import { collider } from "../../../shared/utils/collider.ts";
@@ -283,8 +283,7 @@ export class LoadoutDisplay {
             chest: "",
             activeWeapon: this.loadout.melee,
             layer: 0,
-            dead: false,
-            downed: false,
+            state: PlayerState.Alive,
             animType: options.animType || 0,
             animSeq: options.animSeq || 0,
             actionSeq: options.actionSeq || 0,

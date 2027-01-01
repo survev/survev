@@ -1,4 +1,4 @@
-import { GameConfig, type Plane as PlaneType } from "../gameConfig.ts";
+import { GameConfig, type Plane as PlaneType, type PlayerState } from "../gameConfig.ts";
 import { v2, type Vec2 } from "./../utils/v2.ts";
 import { type AbstractMsg, BitSizes, type BitStream, Constants } from "./net.ts";
 import {
@@ -111,8 +111,7 @@ function serializePlayerStatus(s: BitStream, players: PlayerStatus[]) {
         if (info.hasData) {
             s.writeMapPos(info.pos, 11);
             s.writeBoolean(info.visible);
-            s.writeBoolean(info.dead);
-            s.writeBoolean(info.downed);
+            s.writeBits(info.state, BitSizes.PlayerState);
 
             s.writeBoolean(info.role !== "");
             if (info.role !== "") {
@@ -133,8 +132,7 @@ function deserializePlayerStatus(s: BitStream): PlayerStatus[] {
         if (p.hasData) {
             p.pos = s.readMapPos(11);
             p.visible = s.readBoolean();
-            p.dead = s.readBoolean();
-            p.downed = s.readBoolean();
+            p.state = s.readBits(BitSizes.PlayerState);
             p.role = "";
             if (s.readBoolean()) {
                 p.role = s.readGameType();
@@ -843,8 +841,7 @@ export interface PlayerStatus {
     hasData: boolean;
     pos: Vec2;
     visible: boolean;
-    dead: boolean;
-    downed: boolean;
+    state: PlayerState;
     role: string;
 }
 

@@ -8,7 +8,7 @@ import type { MeleeDef } from "../../shared/defs/gameObjects/meleeDefs.ts";
 import { PingDefs } from "../../shared/defs/gameObjects/pingDefs.ts";
 import type { ThrowableDef } from "../../shared/defs/gameObjects/throwableDefs.ts";
 import { GameObjectDefs } from "../../shared/defs/register.ts";
-import { EmoteSlot, GameConfig, Input, type TeamMode } from "../../shared/gameConfig.ts";
+import { EmoteSlot, GameConfig, Input, PlayerState, type TeamMode } from "../../shared/gameConfig.ts";
 import type { Emote } from "../../shared/net/updateMsg.ts";
 import { coldet } from "../../shared/utils/coldet.ts";
 import { math } from "../../shared/utils/math.ts";
@@ -873,7 +873,7 @@ export class EmoteBarn {
 
         // Update local emote wheels
         this.activePlayer = player;
-        if ((localId != player.__id || !!player.m_netData.m_dead) && !this.disable) {
+        if ((localId != player.__id || player.dead) && !this.disable) {
             this.m_free();
             this.disable = true;
         }
@@ -1049,7 +1049,7 @@ export class EmoteBarn {
                 let targetLayer = 0;
                 const targetPlayer = playerBarn.getPlayerById(emote.playerId);
 
-                if (targetPlayer && !targetPlayer.m_netData.m_dead) {
+                if (targetPlayer && !targetPlayer.dead) {
                     targetPos = v2.copy(targetPlayer.m_visualPos);
                     targetLayer = targetPlayer.layer;
                     hasTarget = true;
@@ -1157,7 +1157,7 @@ export class EmoteBarn {
                     borderSprite.scale.set(borderScale, borderScale);
                     pingSprite.scale.set(pingScale, pingScale);
 
-                    if (playerStatus?.dead) {
+                    if (playerStatus?.state == PlayerState.Dead) {
                         continue;
                     }
 

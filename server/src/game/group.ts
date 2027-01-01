@@ -55,7 +55,6 @@ class BasePlayerGroup {
 
     killAllDowned() {
         for (const p of this.players) {
-            if (p.dead) continue;
             if (!p.downed) continue;
             p.kill({
                 damageType: GameConfig.DamageType.Bleeding,

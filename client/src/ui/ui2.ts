@@ -15,7 +15,7 @@ import type { RoleDef } from "../../../shared/defs/gameObjects/roleDefs.ts";
 import type { ObstacleDef } from "../../../shared/defs/mapObjects/obstacles/obstacleDefs.ts";
 
 import { GameObjectDefs, MapObjectDefs } from "../../../shared/defs/register.ts";
-import { Action, DamageType, GameConfig, Input, type InventoryItem } from "../../../shared/gameConfig.ts";
+import { Action, DamageType, GameConfig, Input, type InventoryItem, PlayerState } from "../../../shared/gameConfig.ts";
 import { PickupMsgType } from "../../../shared/net/net.ts";
 import { collider } from "../../../shared/utils/collider.ts";
 import { math } from "../../../shared/utils/math.ts";
@@ -212,7 +212,7 @@ class UiState {
 
     health = GameConfig.player.health as number;
     boost = 0;
-    downed = false;
+    playerState: PlayerState = PlayerState.Alive;
 }
 
 interface EventListeners<
@@ -678,11 +678,11 @@ export class UiManager2 {
         }
 
         // Player status
-        state.health = activePlayer.m_netData.m_dead
+        state.health = activePlayer.dead
             ? 0
             : math.max(activePlayer.m_localData.m_health, 1);
         state.boost = activePlayer.m_localData.m_boost;
-        state.downed = activePlayer.m_netData.m_downed;
+        state.playerState = activePlayer.m_netData.m_state;
 
         // Interaction
         let interactionType = InteractionType.None;
@@ -739,7 +739,7 @@ export class UiManager2 {
 
             // Loot
             const loot = lootBarn.getClosestLoot();
-            if (loot && !activePlayer.m_netData.m_downed) {
+            if (loot && !activePlayer.downed) {
                 // Ignore if it's a gun and we have full guns w/ fists out...
                 // unless we're on a small screen
                 const itemDef = GameObjectDefs.typeToDef(loot.type) as LootDef;
@@ -782,7 +782,7 @@ export class UiManager2 {
 
             if (
                 activePlayer.m_action.type == Action.None
-                && (!activePlayer.m_netData.m_downed || canSelfRevive)
+                && (!activePlayer.downed || canSelfRevive)
             ) {
                 const ourTeamId = playerBarn.getPlayerInfo(activePlayer.__id).teamId;
                 const players = playerBarn.playerPool.m_getPool();
@@ -794,8 +794,7 @@ export class UiManager2 {
                         if (
                             (player.__id != activePlayer.__id || canSelfRevive)
                             && ourTeamId == theirTeamId
-                            && player.m_netData.m_downed
-                            && !player.m_netData.m_dead
+                            && player.downed
                             && player.m_action.type != Action.Revive
                         ) {
                             const dist = v2.length(
@@ -816,7 +815,7 @@ export class UiManager2 {
 
             if (
                 activePlayer.m_action.type == Action.Revive
-                && activePlayer.m_netData.m_downed
+                && activePlayer.downed
                 && !canSelfRevive
             ) {
                 interactionType = InteractionType.None;
@@ -827,7 +826,7 @@ export class UiManager2 {
             if (
                 (activePlayer.m_action.type == Action.UseItem
                     || (activePlayer.m_action.type == Action.Revive
-                        && (!activePlayer.m_netData.m_downed || !!canSelfRevive)))
+                        && (!activePlayer.downed || !!canSelfRevive)))
                 && !spectating
             ) {
                 interactionType = InteractionType.Cancel;
@@ -1088,7 +1087,7 @@ export class UiManager2 {
         }
 
         // Health
-        if (patch.health || patch.downed) {
+        if (patch.health || patch.playerState) {
             const steps = [
                 {
                     health: 100,
@@ -1136,7 +1135,7 @@ export class UiManager2 {
                 Math.floor(math.lerp(t, stepA.color[2], stepB.color[2])),
             ];
 
-            if (state.downed) {
+            if (state.playerState == PlayerState.Downed) {
                 rgb = [255, 0, 0];
             }
 

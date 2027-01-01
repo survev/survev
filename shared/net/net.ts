@@ -30,6 +30,7 @@ export const BitSizes = {
     Action: getBits(GameConfig.Action.Count),
     Anim: getBits(GameConfig.Anim.Count),
     Haste: getBits(GameConfig.HasteType.Count),
+    PlayerState: getBits(GameConfig.PlayerState.Count),
     Perks: getBits(Constants.MaxPerks),
     MapIndicators: getBits(Constants.MaxMapIndicators),
 };
