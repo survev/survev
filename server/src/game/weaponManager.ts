@@ -279,6 +279,7 @@ export class WeaponManager {
         }
 
         if (idx === this.curWeapIdx) {
+            this.meleeAttacks.length = 0;
             this.bursts.length = 0;
             this.player.setDirty();
         }
