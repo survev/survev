@@ -24,6 +24,7 @@ import {
     type HasteType,
     type Input,
     type InventoryItem,
+    PlayerState,
 } from "../../../../shared/gameConfig.ts";
 import * as net from "../../../../shared/net/net.ts";
 import { ObjectType } from "../../../../shared/net/objectSerializeFns.ts";
@@ -858,8 +859,19 @@ export class Player extends BaseGameObject {
 
     layer: number;
     aimLayer = 0;
-    dead = false;
-    downed = false;
+    state: PlayerState = PlayerState.Alive;
+
+    get dead(): boolean {
+        return this.state == PlayerState.Dead;
+    }
+
+    get downed(): boolean {
+        return this.state == PlayerState.Downed;
+    }
+
+    get injured(): boolean {
+        return this.state == PlayerState.Injured;
+    }
 
     downedCount = 0;
     /**
@@ -1682,6 +1694,7 @@ export class Player extends BaseGameObject {
         this.bleedTicker -= dt;
         if (
             ((this.downed && this.actionType == GameConfig.Action.None)
+                || this.injured
                 || this.hasPerk("trick_drain"))
             && this.bleedTicker < 0
         ) {
@@ -1800,7 +1813,7 @@ export class Player extends BaseGameObject {
                 ) {
                     this.applyActionFunc((target: Player) => {
                         if (!target.downed) return;
-                        target.downed = false;
+                        target.state = PlayerState.Alive;
                         target.downedBy = undefined;
                         target.downedDamageTicker = 0;
                         if (this.hasPerk("boosted_revive")) {
@@ -2249,7 +2262,7 @@ export class Player extends BaseGameObject {
             const obj = objs[i];
             if (obj.__type === ObjectType.Building) {
                 if (
-                    !this.downed
+                    this.state == PlayerState.Alive
                     && obj.healRegions
                     && util.sameLayer(this.layer, obj.layer)
                     && !this.game.gas.isInGas(this.pos) // heal regions don't work in gas
@@ -2368,6 +2381,12 @@ export class Player extends BaseGameObject {
 
         if (this.insideZoomRegion) {
             finalZoom = zoomRegionZoom;
+        }
+        if (this.injured) {
+            finalZoom = math.max(
+                lowestZoom,
+                finalZoom * (1 - PerkProperties.unstoppable.fovReduction),
+            );
         }
         if ((this.visionObscured && !this.hasPerk("smokescreen")) || this.downed) {
             finalZoom = lowestZoom;
@@ -2534,7 +2553,7 @@ export class Player extends BaseGameObject {
         if (this.debug.godMode) return;
         if (this._health < 0) this._health = 0;
         if (this.dead) return;
-        if (this.downed && this.downedDamageTicker > 0) return;
+        if ((this.downed || this.injured) && this.downedDamageTicker > 0) return;
         // cobalt players on role picker menu
         if (this.game.map.perkMode && !this.role) return;
 
@@ -2670,7 +2689,7 @@ export class Player extends BaseGameObject {
         }
 
         if (this._health === 0) {
-            if (!this.downed && this.hasPerk("self_revive")) {
+            if (this.state == PlayerState.Alive && (this.hasPerk("self_revive") || this.hasPerk("unstoppable"))) {
                 this.down(params);
             } else {
                 this.game.modeManager.handlePlayerDeath(this, params);
@@ -2718,10 +2737,12 @@ export class Player extends BaseGameObject {
     downedBy: Player | undefined;
     /** downs a player */
     down(params: DamageParams): void {
-        this.downed = true;
+        const injured = this.hasPerk("unstoppable");
+        this.state = injured ? PlayerState.Injured : PlayerState.Downed;
+        this.setDirty();
         this.downedCount++;
         this.downedDamageTicker = GameConfig.player.downedDamageBuffer;
-        this.boost = 0;
+        this.boost = injured ? 100 : 0;
         this.health = 100;
 
         v2.set(this.vel, v2.mul(params.dir, 10));
@@ -2730,20 +2751,24 @@ export class Player extends BaseGameObject {
             this.health = 50;
         }
 
-        if (this.weaponManager.cookingThrowable) {
-            this.weaponManager.throwThrowable(true);
-        }
+        if (!injured) {
+            if (this.weaponManager.cookingThrowable) {
+                this.weaponManager.throwThrowable(true);
+            }
 
-        this.cancelAnim();
+            this.cancelAnim();
 
-        this.shootStart = false;
-        this.shootHold = false;
-        this.cancelAction();
+            this.shootStart = false;
+            this.shootHold = false;
+            this.cancelAction();
 
-        this.weaponManager.setCurWeapIndex(GameConfig.WeaponSlot.Melee, true);
+            this.weaponManager.setCurWeapIndex(GameConfig.WeaponSlot.Melee, true);
 
-        if (this.weapons[GameConfig.WeaponSlot.Melee].type === "pan") {
-            this.wearingPan = true;
+            if (this.weapons[GameConfig.WeaponSlot.Melee].type === "pan") {
+                this.wearingPan = true;
+            }
+        } else if (this.actionType == GameConfig.Action.UseItem || this.actionType == GameConfig.Action.Revive) {
+            this.cancelAction();
         }
 
         //
@@ -2776,8 +2801,7 @@ export class Player extends BaseGameObject {
 
     kill(params: DamageParams): void {
         if (this.dead) return;
-        if (this.downed) this.downed = false;
-        this.dead = true;
+        this.state = PlayerState.Dead;
         this.killedIndex = this.game.playerBarn.nextKilledNumber++;
         this.boost = 0;
         this.actionType = GameConfig.Action.None;
@@ -3420,7 +3444,7 @@ export class Player extends BaseGameObject {
 
             // aoe doesnt heal/give boost to downed players
             if (this.actionType == GameConfig.Action.UseItem) {
-                aoePlayers = aoePlayers.filter((p) => !p.downed);
+                aoePlayers = aoePlayers.filter((p) => p.state == PlayerState.Alive);
             }
 
             for (let i = 0; i < aoePlayers.length; i++) {
@@ -3687,10 +3711,10 @@ export class Player extends BaseGameObject {
         const def = GameObjectDefs.typeToDef(msg.useItem);
         switch (def.type) {
             case "heal":
-                this.useHealingItem(msg.useItem);
+                if (!this.injured) this.useHealingItem(msg.useItem);
                 break;
             case "boost":
-                this.useBoostItem(msg.useItem);
+                if (!this.injured) this.useBoostItem(msg.useItem);
                 break;
             case "scope":
                 if (this.invManager.has(msg.useItem)) {
@@ -3792,8 +3816,7 @@ export class Player extends BaseGameObject {
                 hasData: visible || p.playerStatusDirty,
                 pos: p.pos,
                 visible,
-                dead: p.dead,
-                downed: p.downed,
+                state: p.state,
                 role: p.role,
             };
         });
@@ -4939,6 +4962,10 @@ export class Player extends BaseGameObject {
 
         if (hasFieldMedic && this.actionType == GameConfig.Action.UseItem) {
             this.speed += PerkProperties.field_medic.speedBoost;
+        }
+
+        if (this.injured) {
+            this.speed *= 1 - PerkProperties.unstoppable.speedReduction;
         }
 
         this.speed = math.clamp(this.speed, 1, 10000);

@@ -7,7 +7,15 @@ import { type MeleeDef } from "../../../shared/defs/gameObjects/meleeDefs.ts";
 import type { CookImg, ThrowableDef, ThrowableHandImgKey } from "../../../shared/defs/gameObjects/throwableDefs.ts";
 import type { ObstacleDef } from "../../../shared/defs/mapObjects/obstacles/obstacleDefs.ts";
 import { GameObjectDefs, MapObjectDefs } from "../../../shared/defs/register.ts";
-import { Action, Anim, GameConfig, HasteType, Input, type WeaponSlot } from "../../../shared/gameConfig.ts";
+import {
+    Action,
+    Anim,
+    GameConfig,
+    HasteType,
+    Input,
+    PlayerState,
+    type WeaponSlot,
+} from "../../../shared/gameConfig.ts";
 import type { ObjectData, ObjectType } from "../../../shared/net/objectSerializeFns.ts";
 import {
     getPlayerStatusUpdateRate,
@@ -239,8 +247,20 @@ export class Player implements AbstractObject {
     passiveHealEmitter: Emitter | null = null;
     adrenalineEmitter: Emitter | null = null;
     visionBoostEmitter: Emitter | null = null;
-    downed = false;
+    injuredEmitter: Emitter | null = null;
     wasDowned = false;
+
+    get dead(): boolean {
+        return this.m_netData.m_state == PlayerState.Dead;
+    }
+
+    get downed(): boolean {
+        return this.m_netData.m_state == PlayerState.Downed;
+    }
+
+    get injured(): boolean {
+        return this.m_netData.m_state == PlayerState.Injured;
+    }
     bleedTicker = 0;
     submersion = 0;
     gunRecoilL = 0;
@@ -291,8 +311,7 @@ export class Player implements AbstractObject {
         m_chest: string;
         m_activeWeapon: string;
         m_layer: number;
-        m_dead: boolean;
-        m_downed: boolean;
+        m_state: PlayerState;
         m_animType: Anim;
         m_animSeq: number;
         m_actionType: Action;
@@ -446,8 +465,7 @@ export class Player implements AbstractObject {
             m_chest: "",
             m_activeWeapon: "fists",
             m_layer: 0,
-            m_dead: false,
-            m_downed: false,
+            m_state: PlayerState.Alive,
             m_animType: Anim.None,
             m_animSeq: 0,
             m_actionType: Action.None,
@@ -504,6 +522,10 @@ export class Player implements AbstractObject {
             this.visionBoostEmitter.stop();
             this.visionBoostEmitter = null;
         }
+        if (this.injuredEmitter) {
+            this.injuredEmitter.stop();
+            this.injuredEmitter = null;
+        }
     }
 
     m_updateData(
@@ -531,8 +553,7 @@ export class Player implements AbstractObject {
             this.m_netData.m_chest = data.chest;
             this.m_netData.m_activeWeapon = data.activeWeapon;
             this.m_netData.m_layer = data.layer;
-            this.m_netData.m_dead = data.dead;
-            this.m_netData.m_downed = data.downed;
+            this.m_netData.m_state = data.state;
             this.m_netData.m_animType = data.animType;
             this.m_netData.m_animSeq = data.animSeq;
             this.m_netData.m_actionType = data.actionType;
@@ -711,7 +732,7 @@ export class Player implements AbstractObject {
     }
 
     canInteract(map: Map) {
-        return !this.m_netData.m_dead && (!map.perkMode || this.m_netData.m_role);
+        return !this.dead && (!map.perkMode || this.m_netData.m_role);
     }
 
     m_updatePerks(
@@ -801,7 +822,6 @@ export class Player implements AbstractObject {
         this.m_pos = v2.copy(this.m_netData.m_pos);
         this.m_dir = v2.copy(this.m_netData.m_dir);
         this.layer = this.m_netData.m_layer;
-        this.downed = this.m_netData.m_downed;
         this.m_rad = this.m_netData.m_scale * GameConfig.player.radius;
 
         // interpolation
@@ -970,7 +990,7 @@ export class Player implements AbstractObject {
         this.updateFrozenState(dt);
 
         // Play a footstep if we've moved enough
-        if (!this.m_netData.m_dead) {
+        if (!this.dead) {
             this.stepDistance += v2.length(v2.sub(this.m_posOld, this.m_pos));
             if ((this.stepDistance > 5 && inWater) || (inWater && !this.wasInWater)) {
                 this.stepDistance = 0;
@@ -1000,8 +1020,9 @@ export class Player implements AbstractObject {
         // Take bleeding damage
         this.bleedTicker -= dt;
         if (
-            !this.m_netData.m_dead
-            && ((this.m_netData.m_downed && this.m_action.type == Action.None)
+            !this.dead
+            && ((this.downed && this.m_action.type == Action.None)
+                || this.injured
                 || this.m_hasPerk("trick_drain"))
             && this.bleedTicker < 0
         ) {
@@ -1215,6 +1236,22 @@ export class Player implements AbstractObject {
             this.visionBoostEmitter.zOrd = this.renderZOrd + 1;
         }
 
+        // Injured effect (TODO: replace takedown with dark particles)
+        if (this.injured && !this.injuredEmitter) {
+            this.injuredEmitter = particleBarn.addEmitter("takedown", {
+                pos: this.m_pos,
+                layer: this.layer,
+            });
+        } else if (!this.injured && this.injuredEmitter) {
+            this.injuredEmitter.stop();
+            this.injuredEmitter = null;
+        }
+        if (this.injuredEmitter) {
+            this.injuredEmitter.pos = v2.add(this.m_pos, v2.create(0, 0.1));
+            this.injuredEmitter.layer = this.renderLayer;
+            this.injuredEmitter.zOrd = this.renderZOrd + 1;
+        }
+
         const adrenalineEmitter = (
             GameObjectDefs.typeToDef(playerInfo.loadout.boost, "boost_effect")
         ).emitter;
@@ -1346,7 +1383,7 @@ export class Player implements AbstractObject {
             || (activePlayer.layer & 1) == 1
             || (this.layer & 1) == 0;
 
-        this.auraContainer.visible = Boolean(!this.m_netData.m_dead && auraLayerMatch);
+        this.auraContainer.visible = Boolean(!this.dead && auraLayerMatch);
 
         renderer.addPIXIObj(
             this.container,
@@ -1363,7 +1400,7 @@ export class Player implements AbstractObject {
         const screenScale = camera.m_pixels(1);
         this.container.position.set(screenPos.x, screenPos.y);
         this.container.scale.set(screenScale, screenScale);
-        this.container.visible = !this.m_netData.m_dead;
+        this.container.visible = !this.dead;
         this.auraContainer.position.set(screenPos.x, screenPos.y);
         this.auraContainer.scale.set(screenScale, screenScale);
 
@@ -1482,7 +1519,7 @@ export class Player implements AbstractObject {
             renderZOrd += 100;
         }
         const renderZIdx = this.__id
-            + (this.m_netData.m_downed ? 0 : 262144)
+            + (this.downed ? 0 : 262144)
             + (isActivePlayer ? 65536 : 0)
             + (this.m_rad > 1 ? 131072 : 0);
 
@@ -1790,8 +1827,8 @@ export class Player implements AbstractObject {
         if (
             (this.m_action.type != Action.UseItem
                 && this.m_action.type != Action.Revive)
-            || this.m_netData.m_dead
-            || (this.m_netData.m_downed && !this.m_hasPerk("self_revive"))
+            || this.dead
+            || (this.downed && !this.m_hasPerk("self_revive"))
             || !this.m_hasPerk("aoe_heal")
         ) {
             this.auraPulseTicker = 0;
@@ -2442,7 +2479,7 @@ export class Player implements AbstractObject {
         for (let i = 0; i < players.length; i++) {
             const playerCol = players[i];
             if (!playerCol.active) continue;
-            if (playerCol.__id === this.__id || playerCol.m_netData.m_dead) continue;
+            if (playerCol.__id === this.__id || playerCol.dead) continue;
             if (!util.sameLayer(playerCol.layer, this.layer)) continue;
 
             const res = coldet.intersectCircleCircle(
@@ -2736,8 +2773,7 @@ export class PlayerBarn {
             pos: v2.copy(activePlayer.m_netData.m_pos),
             health: activePlayer.m_localData.m_health,
             disconnected: false,
-            dead: activePlayer.m_netData.m_dead,
-            downed: activePlayer.m_netData.m_downed,
+            state: activePlayer.m_netData.m_state,
             role: activePlayer.m_netData.m_role,
             visible: true,
         });
@@ -2759,8 +2795,7 @@ export class PlayerBarn {
                     dt / statusUpdateRate,
                     1,
                 );
-                status.dead = player.m_netData.m_dead;
-                status.downed = player.m_netData.m_downed;
+                status.state = player.m_netData.m_state;
             } else {
                 status.posInterp = dt / statusUpdateRate;
             }
@@ -2775,7 +2810,7 @@ export class PlayerBarn {
             status.timeSinceVisible! += dt;
             status.timeSinceUpdate! += dt;
 
-            const fade = !status.dead
+            const fade = status.state != PlayerState.Dead
                     || (playerInfo.teamId != activeInfo.teamId && status.role != "leader")
                 ? 0
                 : 0.6;
@@ -2939,8 +2974,7 @@ export class PlayerBarn {
             health: 100,
             posInterp: 0,
             visible: false,
-            dead: false,
-            downed: false,
+            state: PlayerState.Alive,
             disconnected: false,
             role: "",
             timeSinceUpdate: 0,
@@ -2963,8 +2997,7 @@ export class PlayerBarn {
 
         status.posTarget = v2.copy(newStatus.pos);
         status.posDelta = v2.length(v2.sub(newStatus.pos, status.pos));
-        status.dead = newStatus.dead;
-        status.downed = newStatus.downed;
+        status.state = newStatus.state;
         status.role = newStatus.role;
         if (newStatus.health !== undefined) {
             status.health = newStatus.health;

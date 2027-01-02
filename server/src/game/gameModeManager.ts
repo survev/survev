@@ -283,7 +283,7 @@ export class GameModeManager {
             const playerSource = params.source?.__type === ObjectType.Player
                 ? (params.source as Player)
                 : undefined;
-            if (player.downed) {
+            if (player.downed || player.injured) {
                 const finishedByTeammate = player.downedBy
                     && playerSource
                     && player.downedBy.teamId === playerSource.teamId;

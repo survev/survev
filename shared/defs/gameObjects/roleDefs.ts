@@ -523,6 +523,7 @@ export const RoleDefs: Record<string, RoleDef> = {
         perks: [ // TODO: perks
             "lifeline",
             "windwalk",
+            "unstoppable",
         ],
         defaultItems: createDefaultItems({ // TODO: items
             weapons: [

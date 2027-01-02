@@ -219,7 +219,7 @@ export class BulletBarn {
                 }
 
                 if (
-                    !activePlayer.m_netData.m_dead
+                    !activePlayer.dead
                     && util.sameAudioLayer(activePlayer.layer, b.layer)
                     && v2.length(v2.sub(camera.m_pos, b.pos)) < 7.5
                     && !b.whizHeard
@@ -284,7 +284,7 @@ export class BulletBarn {
                     const player = players[j];
                     if (
                         player.active
-                        && !player.m_netData.m_dead
+                        && !player.dead
                         && (util.sameLayer(player.m_netData.m_layer, b.layer)
                             || player.m_netData.m_layer & 2)
                         && (player.__id != b.playerId || b.damageSelf)
@@ -385,7 +385,7 @@ export class BulletBarn {
 
                 let shooterDead = false;
                 const shooter = playerBarn.getPlayerById(b.playerId);
-                if (shooter && (shooter.m_netData.m_dead || shooter.m_netData.m_downed)) {
+                if (shooter && (shooter.dead || shooter.downed)) {
                     shooterDead = true;
                 }
                 let hit = false;

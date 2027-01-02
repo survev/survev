@@ -233,7 +233,7 @@ export class ShotBarn {
                     const player = playerBarn.getPlayerById(shot.playerId);
                     if (
                         player
-                        && !player.m_netData.m_dead
+                        && !player.dead
                         && player.m_netData.m_activeWeapon == shot.weaponType
                         && weaponDef.caseTiming == "shoot"
                     ) {

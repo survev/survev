@@ -2,6 +2,7 @@ import * as PIXI from "pixi.js-legacy";
 
 import { MapDefs } from "../../../shared/defs/mapDefs.ts";
 import { MapObjectDefs } from "../../../shared/defs/register.ts";
+import { PlayerState } from "../../../shared/gameConfig.ts";
 import { MapMsg } from "../../../shared/net/mapMsg.ts";
 import { type ObjectData, ObjectType } from "../../../shared/net/objectSerializeFns.ts";
 import type { LocalDataWithDirty } from "./../../../shared/net/updateMsg.ts";
@@ -209,8 +210,7 @@ export class EditorDisplay {
             chest: "chest03",
             activeWeapon: "fists",
             layer: config.layer,
-            dead: true,
-            downed: false,
+            state: PlayerState.Dead,
             animType: 0,
             animSeq: 0,
             actionSeq: 0,

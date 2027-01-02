@@ -1,4 +1,4 @@
-import { type Action, type Anim, GameConfig, HasteType } from "../gameConfig.ts";
+import { type Action, type Anim, GameConfig, HasteType, type PlayerState } from "../gameConfig.ts";
 import type { Vec2 } from "../utils/v2.ts";
 import { BitSizes, type BitStream, Constants } from "./net.ts";
 
@@ -76,8 +76,7 @@ export interface ObjectsFullData {
         chest: string;
         activeWeapon: string;
         layer: number;
-        dead: boolean;
-        downed: boolean;
+        state: PlayerState;
 
         animType: Anim;
         animSeq: number;
@@ -207,8 +206,7 @@ export const ObjectSerializeFns: {
             s.writeGameType(data.activeWeapon);
 
             s.writeBits(data.layer, 2);
-            s.writeBoolean(data.dead);
-            s.writeBoolean(data.downed);
+            s.writeBits(data.state, BitSizes.PlayerState);
 
             s.writeBits(data.animType, BitSizes.Anim);
             s.writeBits(data.animSeq, 3);
@@ -277,8 +275,7 @@ export const ObjectSerializeFns: {
             data.activeWeapon = s.readGameType();
 
             data.layer = s.readBits(2);
-            data.dead = s.readBoolean();
-            data.downed = s.readBoolean();
+            data.state = s.readBits(BitSizes.PlayerState);
 
             data.animType = s.readBits(BitSizes.Anim);
             data.animSeq = s.readBits(3);

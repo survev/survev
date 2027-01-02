@@ -111,6 +111,10 @@ export const PerkProperties = {
         decayMult: 0.75, // Adrenaline decay multiplier
         conversionRate: 2, // How much adrenaline used per health
     },
+    unstoppable: {
+        fovReduction: 0.25, // TBD
+        speedReduction: 0.25, // TBD
+    },
     field_medic: {
         speedBoost: 1,
     },
@@ -619,6 +623,20 @@ export const PerkDefs: Record<string, PerkDef> = {
         type: "perk",
         lootImg: {
             sprite: "loot-perk-self-revive.img",
+            tint: 0xffffff,
+            border: "loot-circle-outer-03.img",
+            borderTint: 0xffffff,
+            scale: 0.275,
+        },
+        sound: {
+            pickup: "perk_pickup_01",
+        },
+    },
+    unstoppable: {
+        name: "Unstoppable Onslaught",
+        type: "perk",
+        lootImg: {
+            sprite: "loot-perk-lifeline.img", // placeholder icon
             tint: 0xffffff,
             border: "loot-circle-outer-03.img",
             borderTint: 0xffffff,

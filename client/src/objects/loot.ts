@@ -179,7 +179,7 @@ export class LootBarn {
             if (loot.active) {
                 if (
                     util.sameLayer(loot.layer, activePlayer.layer)
-                    && !activePlayer.m_netData.m_dead
+                    && !activePlayer.dead
                     && (loot.ownerId == 0 || loot.ownerId == activePlayer.__id)
                 ) {
                     const pos = loot.pos;

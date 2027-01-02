@@ -5,7 +5,7 @@ import { PingDefs } from "../../../shared/defs/gameObjects/pingDefs.ts";
 import type { RoleDef } from "../../../shared/defs/gameObjects/roleDefs.ts";
 import type { MapDef } from "../../../shared/defs/mapDefs.ts";
 import { GameObjectDefs } from "../../../shared/defs/register.ts";
-import { Action, GameConfig, GasMode, TeamMode } from "../../../shared/gameConfig.ts";
+import { Action, GameConfig, GasMode, PlayerState, TeamMode } from "../../../shared/gameConfig.ts";
 import type { PlayerStatsMsg } from "../../../shared/net/playerStatsMsg.ts";
 import { SpectateAction } from "../../../shared/net/spectateMsg.ts";
 import type { MapIndicator } from "../../../shared/net/updateMsg.ts";
@@ -72,7 +72,7 @@ interface ContainerWithMask extends PIXI.Container {
     mask: PIXI.Graphics;
 }
 
-type PrevStatus = Pick<ClientPlayerStatus, "downed" | "dead" | "disconnected" | "role">;
+type PrevStatus = Pick<ClientPlayerStatus, "state" | "disconnected" | "role">;
 export class UiManager {
     m_pieTimer = new PieTimer();
     gameElem = $("#ui-game");
@@ -532,8 +532,7 @@ export class UiManager {
                 prevHealth: 0,
                 prevStatus: {
                     disconnected: false,
-                    dead: false,
-                    downed: false,
+                    state: PlayerState.Alive,
                     role: "",
                 },
                 indicators: {
@@ -682,7 +681,7 @@ export class UiManager {
         this.spectatorCount = player.m_localData.m_spectatorCount;
         this.updateSpectatorCountDisplay(false);
 
-        if (player.m_netData.m_dead && !this.dead) {
+        if (player.dead && !this.dead) {
             this.dead = true;
             this.m_pieTimer.stop();
         }
@@ -798,8 +797,7 @@ export class UiManager {
                     playerStatus.health!,
                     {
                         disconnected: playerStatus.disconnected,
-                        dead: playerStatus.dead,
-                        downed: playerStatus.downed,
+                        state: playerStatus.state,
                         role: playerStatus.role,
                     },
                     playerInfo.playerId,
@@ -833,7 +831,7 @@ export class UiManager {
                                 camAabb.min,
                                 camAabb.max,
                             );
-                            if (!playerStatus.dead && !onscreen) {
+                            if (playerStatus.state != PlayerState.Dead && !onscreen) {
                                 let off = 32;
                                 let transform = `translate(-50%, -50%) rotate(${rot}rad)`;
                                 if (layoutSm) {
@@ -992,12 +990,14 @@ export class UiManager {
             if (customMapIcon && roleDef.mapIcon?.alive) {
                 texture = roleDef.mapIcon.alive;
             }
-            if (playerStatus.dead) {
+            const isDead = playerStatus.state == PlayerState.Dead;
+            const isDowned = playerStatus.state == PlayerState.Downed;
+            if (isDead) {
                 texture = "skull-outlined.img";
                 if (roleDef?.mapIcon?.dead) {
                     texture = roleDef.mapIcon!.dead;
                 }
-            } else if (playerStatus.downed) {
+            } else if (isDowned) {
                 texture = sameGroup ? "player-group-downed.img" : "player-map-downed.img";
             }
             let tint = sameGroup
@@ -1010,12 +1010,12 @@ export class UiManager {
             let scale = dotScale;
 
             scale = sameGroup
-                ? playerStatus.dead
+                ? isDead
                     ? dotScale * 1.5
                     : customMapIcon
                     ? dotScale * 1.25
                     : dotScale * 1
-                : playerStatus.dead || playerStatus.downed || customMapIcon
+                : isDead || isDowned || customMapIcon
                 ? dotScale * 1.25
                 : dotScale * 0.75;
 
@@ -2032,13 +2032,12 @@ export class UiManager {
         selectorDepleted: JQuery<HTMLElement> | null,
         status: {
             health: number;
-            dead: boolean;
-            downed: boolean;
+            state: PlayerState;
         },
     ) {
         const healthBarWidth = innerWidth;
         let uiHealth = status.health * 0.01 * healthBarWidth;
-        uiHealth = status.dead ? 0 : math.max(uiHealth, 1);
+        uiHealth = status.state == PlayerState.Dead ? 0 : math.max(uiHealth, 1);
 
         selectorInner.css("width", uiHealth);
         if (uiHealth > 0) {
@@ -2049,7 +2048,7 @@ export class UiManager {
         let l = this.healthRed;
         let c = this.healthDarkpink;
         if (val > 25) {
-            if (status.downed) {
+            if (status.state == PlayerState.Downed || status.state == PlayerState.Injured) {
                 selectorInner.css({
                     backgroundColor: "red",
                 });
@@ -2091,9 +2090,8 @@ export class UiManager {
         const prevHealth = this.teamSelectors[slotIdx].prevHealth;
         const prevStatus = this.teamSelectors[slotIdx].prevStatus;
 
-        const statusChange = status.dead != prevStatus.dead
+        const statusChange = status.state != prevStatus.state
             || status.disconnected != prevStatus.disconnected
-            || status.downed != prevStatus.downed
             || status.role != prevStatus.role;
         if (
             this.teamSelectors[slotIdx].playerId != playerId
@@ -2107,21 +2105,20 @@ export class UiManager {
             teamName.html(name);
             this.updateHealthBar(this.teamMemberHealthBarWidth, teamHealthInner, null, {
                 health,
-                dead: status.dead,
-                downed: status.downed,
+                state: status.state,
             });
             if (statusChange) {
                 teamStatus.attr("class", "ui-team-member-status");
                 if (status.disconnected) {
                     teamStatus.addClass("ui-team-member-status-disconnected");
-                } else if (status.dead) {
+                } else if (status.state == PlayerState.Dead) {
                     teamStatus.addClass("ui-team-member-status-dead");
-                } else if (status.downed) {
+                } else if (status.state == PlayerState.Downed) {
                     teamStatus
                         .addClass("ui-team-member-status-downed")
                         .addClass("icon-pulse");
                 }
-                teamName.css("opacity", status.disconnected || status.dead ? 0.3 : 1);
+                teamName.css("opacity", status.disconnected || status.state == PlayerState.Dead ? 0.3 : 1);
             }
             groupId.css("display", "block");
             this.teamSelectors[slotIdx].prevStatus = status as this["teamSelectors"][number]["prevStatus"];
