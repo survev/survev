@@ -1731,6 +1731,9 @@ export class Player extends BaseGameObject {
 
                         target.setDirty();
                         target.setGroupStatuses();
+                        if (target != this) {
+                            this.questManager.trackEvent("revive", {});
+                        }
                     });
                 }
 

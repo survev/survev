@@ -10,7 +10,8 @@ export type QuestEvent =
     | "airdrop_unlocked"
     | "destruction"
     | "promote"
-    | "be_mvp";
+    | "be_mvp"
+    | "revive";
 
 export interface FilterParams {
     team_mode: { mode: TeamMode };
@@ -77,6 +78,7 @@ export type SupportedFiltersMap = {
     be_mvp: [
         Filter<"role">,
     ];
+    revive: [];
 };
 
 export type SupportedFilters<K extends QuestEvent> = SupportedFiltersMap[K];
@@ -1133,6 +1135,40 @@ export const QuestDefs: Record<string, QuestDef> = {
         mapFilterType: "only_on",
         maps: [MapId.Faction, MapId.FactionPotato],
     },
+    quest_revives: {
+        type: "quest",
+        event: "revive",
+        target: 3,
+        xp: 30,
+        icon: {
+            urls: ["img/gui/player-group-downed.svg"],
+        },
+        mapFilterType: "only_on",
+        maps: [MapId.Faction, MapId.FactionPotato],
+    },
+    quest_revives_hard: {
+        type: "quest",
+        event: "revive",
+        target: 6,
+        xp: 40,
+        icon: {
+            urls: ["img/gui/player-group-downed.svg"],
+        },
+        mapFilterType: "only_on",
+        maps: [MapId.Faction, MapId.FactionPotato],
+    },
+    quest_revives_harder: {
+        type: "quest",
+        event: "revive",
+        target: 10,
+        xp: 50,
+        icon: {
+            urls: ["img/gui/player-group-downed.svg"],
+        },
+        mapFilterType: "only_on",
+        maps: [MapId.Faction, MapId.FactionPotato],
+        difficulty: QuestDifficulty.Hard,
+    },
     quest_healer_kills: {
         type: "quest",
         event: "kill",
@@ -1362,6 +1398,7 @@ export const QuestDefs: Record<string, QuestDef> = {
 export const exclusivityGroups: string[][] = [
     ["quest_kills", "quest_kills_hard", "quest_kills_harder"],
     ["quest_damage", "quest_damage_hard", "quest_damage_harder"],
+    ["quest_revives", "quest_revives_hard", "quest_revives_harder"],
     ["quest_healer_kills", "quest_healer_damage"],
     ["quest_tank_kills", "quest_tank_damage"],
     ["quest_sniper_kills", "quest_sniper_damage"],

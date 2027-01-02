@@ -151,6 +151,7 @@ interface QuestEventExtraPayload {
     destruction: object;
     promote: object;
     be_mvp: object;
+    revive: object;
 }
 
 export type QuestEventPayloads = { [E in QuestEvent]: RequiredPayload<E> & QuestEventExtraPayload[E] };
@@ -238,7 +239,8 @@ export function questDelta<E extends QuestEvent>(
         case "airdrop_unlocked":
         case "destruction":
         case "promote":
-        case "be_mvp": {
+        case "be_mvp":
+        case "revive": {
             value = 1;
             break;
         }
