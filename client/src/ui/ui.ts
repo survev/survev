@@ -2048,7 +2048,7 @@ export class UiManager {
         let l = this.healthRed;
         let c = this.healthDarkpink;
         if (val > 25) {
-            if (status.state == PlayerState.Downed) {
+            if (status.state == PlayerState.Downed || status.state == PlayerState.Injured) {
                 selectorInner.css({
                     backgroundColor: "red",
                 });

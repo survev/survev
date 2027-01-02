@@ -7,7 +7,15 @@ import { type MeleeDef } from "../../../shared/defs/gameObjects/meleeDefs.ts";
 import type { CookImg, ThrowableDef, ThrowableHandImgKey } from "../../../shared/defs/gameObjects/throwableDefs.ts";
 import type { ObstacleDef } from "../../../shared/defs/mapObjects/obstacles/obstacleDefs.ts";
 import { GameObjectDefs, MapObjectDefs } from "../../../shared/defs/register.ts";
-import { Action, Anim, GameConfig, HasteType, Input, PlayerState, type WeaponSlot } from "../../../shared/gameConfig.ts";
+import {
+    Action,
+    Anim,
+    GameConfig,
+    HasteType,
+    Input,
+    PlayerState,
+    type WeaponSlot,
+} from "../../../shared/gameConfig.ts";
 import type { ObjectData, ObjectType } from "../../../shared/net/objectSerializeFns.ts";
 import {
     getPlayerStatusUpdateRate,
@@ -239,6 +247,7 @@ export class Player implements AbstractObject {
     passiveHealEmitter: Emitter | null = null;
     adrenalineEmitter: Emitter | null = null;
     visionBoostEmitter: Emitter | null = null;
+    injuredEmitter: Emitter | null = null;
     wasDowned = false;
 
     get dead(): boolean {
@@ -247,6 +256,10 @@ export class Player implements AbstractObject {
 
     get downed(): boolean {
         return this.m_netData.m_state == PlayerState.Downed;
+    }
+
+    get injured(): boolean {
+        return this.m_netData.m_state == PlayerState.Injured;
     }
     bleedTicker = 0;
     submersion = 0;
@@ -508,6 +521,10 @@ export class Player implements AbstractObject {
         if (this.visionBoostEmitter) {
             this.visionBoostEmitter.stop();
             this.visionBoostEmitter = null;
+        }
+        if (this.injuredEmitter) {
+            this.injuredEmitter.stop();
+            this.injuredEmitter = null;
         }
     }
 
@@ -1005,6 +1022,7 @@ export class Player implements AbstractObject {
         if (
             !this.dead
             && ((this.downed && this.m_action.type == Action.None)
+                || this.injured
                 || this.m_hasPerk("trick_drain"))
             && this.bleedTicker < 0
         ) {
@@ -1216,6 +1234,22 @@ export class Player implements AbstractObject {
             this.visionBoostEmitter.pos = v2.add(this.m_pos, v2.create(0, 0.1));
             this.visionBoostEmitter.layer = this.renderLayer;
             this.visionBoostEmitter.zOrd = this.renderZOrd + 1;
+        }
+
+        // Injured effect (TODO: replace takedown with dark particles)
+        if (this.injured && !this.injuredEmitter) {
+            this.injuredEmitter = particleBarn.addEmitter("takedown", {
+                pos: this.m_pos,
+                layer: this.layer,
+            });
+        } else if (!this.injured && this.injuredEmitter) {
+            this.injuredEmitter.stop();
+            this.injuredEmitter = null;
+        }
+        if (this.injuredEmitter) {
+            this.injuredEmitter.pos = v2.add(this.m_pos, v2.create(0, 0.1));
+            this.injuredEmitter.layer = this.renderLayer;
+            this.injuredEmitter.zOrd = this.renderZOrd + 1;
         }
 
         const adrenalineEmitter = (

@@ -1135,7 +1135,7 @@ export class UiManager2 {
                 Math.floor(math.lerp(t, stepA.color[2], stepB.color[2])),
             ];
 
-            if (state.playerState == PlayerState.Downed) {
+            if (state.playerState == PlayerState.Downed || state.playerState == PlayerState.Injured) {
                 rgb = [255, 0, 0];
             }
 

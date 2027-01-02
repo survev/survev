@@ -118,6 +118,7 @@ export enum Plane {
 export enum PlayerState {
     Alive,
     Downed,
+    Injured,
     Dead,
     Count,
 }

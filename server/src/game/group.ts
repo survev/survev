@@ -85,7 +85,7 @@ class BasePlayerGroup {
     checkSelfRevive() {
         for (const p of this.livingPlayers) {
             if (p.disconnected) continue;
-            if (p.hasPerk("self_revive")) {
+            if (p.hasPerk("self_revive") || p.hasPerk("unstoppable")) {
                 return true;
             }
         }
