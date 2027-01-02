@@ -8,6 +8,7 @@ import {
     zBanAccountParams,
     zBanIpParams,
     zFindDiscordUserSlugParams,
+    zFindGoogleUserSlugParams,
     zGetPlayerIpParams,
     zGiveXpParams,
     zLogoutFromGameParams,
@@ -371,6 +372,34 @@ export const ModerationRouter = new Hono()
                 where: and(
                     eq(usersTable.linkedDiscord, true),
                     eq(usersTable.authId, discord_user),
+                ),
+                columns: {
+                    slug: true,
+                },
+            });
+
+            if (!user?.slug) {
+                return c.json(
+                    {
+                        message: `User not found`,
+                    },
+                    200,
+                );
+            }
+
+            return c.json({ message: `slug: ${user.slug}` }, 200);
+        },
+    )
+    .post(
+        "find_google_user_slug",
+        validateParams(zFindGoogleUserSlugParams),
+        async (c) => {
+            const { google_user } = c.req.valid("json");
+
+            const user = await db.query.usersTable.findFirst({
+                where: and(
+                    eq(usersTable.linkedGoogle, true),
+                    eq(usersTable.authId, google_user),
                 ),
                 columns: {
                     slug: true,
