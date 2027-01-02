@@ -9,6 +9,7 @@ import {
     zBanAccountParams,
     zBanIpParams,
     zFindDiscordUserSlugParams,
+    zFindGoogleUserSlugParams,
     zGiveItemParams,
     zGiveXpParams,
     zLogoutFromGameParams,
@@ -177,6 +178,19 @@ const commands = {
                 description: "find the in game slug for a discord user",
                 required: true,
                 type: ApplicationCommandOptionType.User,
+            },
+        ],
+    }),
+    [Command.FindGoogleUserSlug]: createCommand({
+        name: Command.FindGoogleUserSlug,
+        description: "Find the slug for a google user",
+        optionValidator: zFindGoogleUserSlugParams,
+        options: [
+            {
+                name: "google_user",
+                description: "find the in game slug for a google user",
+                required: true,
+                type: ApplicationCommandOptionType.String,
             },
         ],
     }),

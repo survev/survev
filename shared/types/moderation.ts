@@ -62,6 +62,10 @@ export const zFindDiscordUserSlugParams = z.object({
     discord_user: z.string(),
 });
 
+export const zFindGoogleUserSlugParams = z.object({
+    google_user: z.string(),
+});
+
 export const zGiveItemParams = z.object({
     item: z.string(),
     slug: z.string(),

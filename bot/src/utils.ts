@@ -16,6 +16,7 @@ import { API_URL, Config, DISCORD_GUILD_ID, DISCORD_ROLE_ID } from "./config.ts"
 export const enum Command {
     BanIp = "ban_ip",
     FindDiscordUserSlug = "find_discord_user_slug",
+    FindGoogleUserSlug = "find_google_user_slug",
     BanAccount = "ban_account",
     SearchPlayer = "search_player",
     SpectatePlayer = "spectate_player",
